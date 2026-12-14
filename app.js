@@ -41,7 +41,75 @@ function genericProjectCards(){
  const project=publicProjects.goodrec;
  return `<a class="project featured generic-featured" href="${publicProjectHref('goodrec')}" aria-label="${t('Explore case study')}: ${t(project.title)}" aria-describedby="project-access-goodrec"><div class="featured-copy"><div><span class="tag">${t('Featured case study · Mobile product')}</span><h2>${t('A clearer start.<br>A connected journey.')}</h2><p>${t('Designing sign-up, initial preferences, and the paths that help people return.')}</p></div><div class="project-bottom"><div>${t(project.title)}<br><span class="locked" id="project-access-goodrec">${t('Password required · Case study')} 01</span></div><span class="arrow" aria-hidden="true">↗</span></div></div>${genericCover('onboarding',true)}</a><div class="projects-grid">${['qos','b2b-plans','bulk-assignment'].map(id=>{const project=publicProjects[id];return `<a class="project" href="${publicProjectHref(id)}" aria-label="${t('Explore case study')}: ${t(project.title)}" aria-describedby="project-access-${id}">${genericCover(project.kind)}<div class="project-info"><div><h3>${t(project.title)}</h3><p>${t(project.category)}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-${id}">${t('Password required · Case study')} ${project.number}</span></a>`;}).join('')}${accessibilityProjectCard()}${extraProjectCards()}</div>`;
 }
+// Public teasers use only anonymous topics and the existing work illustrations.
+const previewCopy = {
+ es: {
+  labels:['El caso completo','Por confidencialidad, guardo las pantallas y el proceso detrás de una clave.','¿No tienes clave?','Siguiente proyecto','Cómo lo pienso','Vista previa'],
+  questions:[
+   ['¿Qué hace falta para empezar?', 'Cuando abro una app por primera vez, quiero probarla. Cada pregunta del registro me tiene que dar una buena razón para quedarme.', 'Tomo cada dato y me pregunto qué podría hacer la persona si lo dejara para después.'],
+   ['¿Por dónde empiezo a investigar?', 'Cuando varias señales cambian a la vez, la más llamativa puede llevarse toda la atención.', 'Me interesa que se pueda pasar de una señal al contexto. Qué cambió, desde cuándo y a quién afecta.'],
+   ['¿Qué cambia si elijo este plan?', 'Dos opciones pueden parecer casi iguales hasta que pienso en cómo voy a usarlas.', 'Antes de ordenar una lista de beneficios, busco qué diferencia haría que alguien cambiara de elección.'],
+   ['¿A quién le afecta este cambio?', 'Seleccionar una fila es fácil. Con varias páginas de resultados, cuesta saber qué quedó seleccionado.', 'Antes de pedir una confirmación, quiero que la persona pueda revisar el grupo y sacar a alguien sin empezar de nuevo.'],
+   ['¿Puedo pagar sin pedir ayuda?', 'Un campo que solo se pone rojo cuando algo falla deja a algunas personas sin pistas para continuar.', 'Me gusta recorrer el pago con el teclado. ¿Puedo encontrar el error, entenderlo y corregirlo sin perder lo que ya escribí?'],
+   ['¿Qué vale la pena preguntar después de jugar?', 'Al terminar un partido, cada persona se lleva una historia distinta. Una puntuación puede dejar fuera justo lo que importa.', 'Empiezo por la decisión que se podría tomar con la respuesta. Si no la tengo clara, vuelvo a pensar la pregunta.']
+  ]},
+ en: {
+  labels:['The full case study','I keep the screens and design process behind a password to respect confidentiality.','Need a password?','Next project','How I think about it','Preview'],
+  questions:[
+   ['What do I need to get started?', 'When I open an app for the first time, I want to try it out. Every question at sign-up has to give me a reason to stick around.', 'I look at each field and ask what someone could do if they filled it in later.'],
+   ['Where do I start looking?', 'When several signals change at once, the one that stands out can grab all the attention.', 'I want people to be able to follow a signal back to its context. What changed, when did it start and who’s affected?'],
+   ['What changes if I pick this plan?', 'Two options can look almost identical until I think about how I’ll use them.', 'Before sorting through a list of benefits, I look for the difference that might make someone change their mind.'],
+   ['Who will this change affect?', 'Selecting one row is easy. Across several pages of results, it’s harder to tell who’s still selected.', 'Before asking for confirmation, I want people to be able to review the group and remove someone without starting over.'],
+   ['Can I pay without asking for help?', 'If the only sign of an error is a field turning red, some people are left guessing what to do next.', 'I like to go through checkout with a keyboard. Can I find the error, understand it and fix it without losing what I typed?'],
+   ['What’s worth asking after a game?', 'Everyone walks away from a game with a different story. A rating can leave out the part that matters most.', 'I start with the decision the answer could inform. If I can’t name it, I rethink the question.']
+  ]},
+ pt: {
+  labels:['O estudo de caso completo','Por confidencialidade, as telas e o processo de design ficam protegidos por senha.','Ainda não tem senha?','Próximo projeto','Como eu penso','Prévia'],
+  questions:[
+   ['O que preciso para começar?', 'Quando abro um app pela primeira vez, quero experimentar. Cada pergunta no cadastro precisa me dar um bom motivo para continuar.', 'Olho para cada campo e me pergunto o que a pessoa poderia fazer se deixasse para preenchê-lo depois.'],
+   ['Por onde começo a investigar?', 'Quando vários sinais mudam ao mesmo tempo, o que mais chama a atenção pode acabar ofuscando os outros.', 'Quero que a pessoa consiga partir de um sinal e entender o contexto. O que mudou, desde quando e quem foi afetado?'],
+   ['O que muda se eu escolher este plano?', 'Duas opções podem parecer quase iguais até eu pensar em como vou usá-las.', 'Antes de organizar uma lista de benefícios, procuro a diferença que faria alguém mudar de ideia.'],
+   ['Quem vai ser afetado pela mudança?', 'Selecionar uma linha é fácil. Com várias páginas de resultados, fica difícil saber quem continua na seleção.', 'Antes de pedir uma confirmação, quero que a pessoa possa conferir o grupo e tirar alguém sem começar tudo de novo.'],
+   ['Consigo pagar sem pedir ajuda?', 'Se o único sinal de erro é um campo que fica vermelho, algumas pessoas ficam sem saber como continuar.', 'Gosto de percorrer o pagamento pelo teclado. Consigo encontrar o erro, entender o que houve e corrigir sem perder o que digitei?'],
+   ['O que vale a pena perguntar depois do jogo?', 'Cada pessoa sai de uma partida com uma história diferente. Uma nota pode deixar de fora justamente o que mais importa.', 'Começo pela decisão que a resposta poderia orientar. Se ela ainda não está clara, repenso a pergunta.']
+  ]}
+};
+function editorialFooter(){
+ return `<footer class="editorial-end"><a href="#/">↑ Lucas Escobar</a><a href="#/privacy">${t('Cookie notice')}</a><button data-cookie="open">${t('Cookie choices')}</button></footer>`;
+}
+function publicPreview(slug){
+ const project=publicProjects[slug], i=Number(project.number)-1;
+ const [full,why,need,more,thinking]=previewCopy[language].labels;
+ const [question,intro,lens]=previewCopy[language].questions[i];
+ const labels=workLabels[language];
+ const order=['goodrec','qos','b2b-plans','bulk-assignment','accessibility-and-privacy','post-game-feedback'];
+ const next=order[(i+1)%order.length];
+ const request='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')+' — '+labels[i+1]);
+ return `<div class="editorial preview" data-case="${project.slug}">
+  <div class="preview-line"><a href="#/projects">← ${labels[0]}</a><span>${project.number} / 06</span></div>
+  <div class="preview-grid">
+   <div class="preview-art"><img src="assets/work/${project.slug}.svg" alt=""></div>
+   <div class="preview-copy"><p class="preview-topic">${labels[i+1]}</p><h1>${question}</h1>
+    <p>${intro}</p><h2>${thinking}</h2><p>${lens}</p></div>
+  </div>
+  <div class="preview-access">
+   <div><h2>${full}</h2><p>${why}</p></div>
+   <details class="case-key"><summary>${{es:'Tengo la clave',en:'I have the password',pt:'Tenho a senha'}[language]}<span aria-hidden="true">+</span></summary>
+    <form id="access-form" data-slug="${slug}">
+     <label for="case-password">${t('Case study password')}</label>
+     <div><input id="case-password" type="password" name="password" autocomplete="current-password" required aria-describedby="case-error" placeholder="${t('Enter your password')}"><button type="submit">${t('Unlock case study')} ↗</button></div>
+     <p id="case-error" role="alert"></p>
+    </form>
+   </details>
+   <p class="preview-request">${need} <a href="${request}">${labels[10]} ↗</a></p>
+  </div>
+  <a class="preview-next" href="${publicProjectHref(next)}"><span>${more}</span><strong>${labels[Number(publicProjects[next].number)]} ↗</strong></a>
+  ${editorialFooter()}
+ </div>`;
+}
+
 function genericProjectGate(slug){
+ if(Number(publicProjects[slug].number)<=6)return publicPreview(slug);
  const project=publicProjects[slug];
  return `<div class="wrap"><a class="back" href="#/projects">← ${t('All projects')}</a><section class="gate animate"><span class="tag">${Object.hasOwn(extraProjects,slug)?extraProjectText(project,'category'):t(project.category)} / ${t('Password required')}</span><h1>${Object.hasOwn(extraProjects,slug)?extraProjectText(project,'title'):t(project.title)}</h1><p>${t('This case study is available with a password. Have one? You can explore the full story below.')}</p><form id="access-form" data-slug="${slug}"><label class="field"><span>${t('Case study password')}</span><input type="password" name="password" autocomplete="current-password" required placeholder="${t('Enter your password')}"></label><button type="submit" class="button">${t('Unlock case study')} <span aria-hidden="true">↗</span></button><p class="form-status error" role="alert"></p></form><div class="page-action">${link(t('Request access'),'mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')))}</div></section></div>${footer()}`;
 }
@@ -104,9 +172,9 @@ function projectCover(kind){
 function projects(){if(genericProjects)return genericProjectCards();return `<a class="project featured" href="#/goodrec" aria-label="${t("Read GoodRec onboarding case study")}" aria-describedby="project-access-goodrec"><div class="featured-copy"><div><span class="tag">${t("Featured case study · Mobile product")}</span><h2>${t("A better start.<br>A clearer way<br>to play.")}</h2><p>${t("Designing the paths between signing up, finding games, and coming back to GoodRec.")}</p></div><div class="project-bottom"><div>${t("GoodRec — Onboarding")}<br><span class="locked" id="project-access-goodrec">${t("Password required · Case study")} 01</span></div><span class="arrow" aria-hidden="true">↗</span></div></div><div class="featured-art"><span class="art-label">${t("GoodRec / From sign-up to setup")}</span>${image(DATA.images.location,t("GoodRec location selection"))}${image(DATA.images.welcome,t("GoodRec welcome screen"))}${image(DATA.images.sport,t("GoodRec sport preferences"))}<span class="art-foot">${t("01 — 05 / Selected work")}</span></div></a><div class="projects-grid"><a class="project qos-project" href="#/qos" aria-label="${t("Read Holafly QoS Monitoring case study")}" aria-describedby="project-access-qos">${projectCover('qos')}<div class="project-info"><div><h3>${t("Holafly QoS Monitoring")}</h3><p>${t("Holafly · Incident detection and investigation")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-qos">${t("Password required · Case study")} ${publicProjects.qos.number}</span></a><a class="project" href="#/b2b-plans">${projectCover('plans')}<div class="project-info"><div><h3>${t("HBC Plans Redesign")}</h3><p>${t("Holafly · B2B product experience")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked">${t("Password required · Case study")} ${publicProjects['b2b-plans'].number}</span></a><a class="project" href="#/bulk-assignment">${projectCover('bulk')}<div class="project-info"><div><h3>${t("HBC Bulk Assignment")}</h3><p>${t("Holafly · B2B workflows")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked">${t("Password required · Case study")} ${publicProjects['bulk-assignment'].number}</span></a>${accessibilityProjectCard()}${extraProjectCards()}</div>`;}
 // The two editorial spreads share the public catalogue and protected routes.
 const workLabels = {
- en: ['Work', 'Mobile onboarding', 'Network monitoring', 'Plan selection', 'Bulk workflows', 'Accessible checkout', 'Post-game feedback', 'More work', 'How I think', 'Access by password', 'Request access'],
- es: ['Proyectos', 'Registro móvil', 'Monitoreo de red', 'Selección de planes', 'Operaciones masivas', 'Pago accesible', 'Después del partido', 'Ver más', 'Cómo pienso', 'Acceso con clave', 'Solicitar acceso'],
- pt: ['Projetos', 'Cadastro no app', 'Monitoramento de rede', 'Escolha de planos', 'Ações em lote', 'Pagamento acessível', 'Depois do jogo', 'Ver mais', 'Como penso', 'Acesso com senha', 'Solicitar acesso']
+ en: ['Work', 'Mobile onboarding', 'Network monitoring', 'Plan selection', 'Bulk workflows', 'Accessible checkout', 'Post-game feedback', 'More work', 'How I think', 'Public previews', 'Request access'],
+ es: ['Proyectos', 'Registro móvil', 'Monitoreo de red', 'Selección de planes', 'Operaciones masivas', 'Pago accesible', 'Después del partido', 'Ver más', 'Cómo pienso', 'Vistas públicas', 'Solicitar acceso'],
+ pt: ['Projetos', 'Cadastro no app', 'Monitoramento de rede', 'Escolha de planos', 'Ações em lote', 'Pagamento acessível', 'Depois do jogo', 'Ver mais', 'Como penso', 'Prévias públicas', 'Solicitar acesso']
 };
 
 function workIndex(standalone = false) {
@@ -120,7 +188,7 @@ function workIndex(standalone = false) {
     aria-describedby="project-access-${id}" data-case="${project.slug}">
     <span>${title}</span><span aria-hidden="true">↗</span>
     <img src="assets/work/${project.slug}.svg" alt="" loading="lazy" width="${featured?570:254}" height="${featured?358:169}">
-    <span class="folio-access" id="project-access-${id}">${t('Password required · Case study')} ${project.number}</span>
+    <span class="folio-access" id="project-access-${id}">${previewCopy[language].labels[5]} ${project.number}</span>
   </a>`;
  };
  const spread = second => {
@@ -534,7 +602,7 @@ function updateCookiePanel() {
  if (!consent) return;
  if (!cookieOpener?.isConnected) cookieOpener = null;
  cookiePanel.classList.toggle('cookie-requested', Boolean(cookieOpener));
- cookiePanel.hidden = !cookieOpener && (consent.choice() !== null || route === 'privacy');
+ cookiePanel.hidden = !cookieOpener && (consent.choice() !== null || route === 'privacy' || !!root.querySelector('.preview'));
  if (cookiePanel.hidden) { cookiePanel.innerHTML = ''; cookiePanelLanguage = undefined; return; }
  if (cookiePanelLanguage === language) return;
  cookiePanelLanguage = language;
@@ -571,13 +639,13 @@ window.addEventListener('portfolio-consent-change', () => {
  if (!cookiePanel.contains(document.activeElement)) updateCookiePanel();
 });
 function cookieNotice() {
- return `<div class="wrap"><header class="page-heading"><h1>${t('Cookie notice')}</h1><p>${t('How this portfolio uses cookies and similar storage.')}</p></header>
+ return `<div class="editorial privacy-page"><header class="privacy-head"><h1>${t('Cookie notice')}</h1><p>${t('How this portfolio uses cookies and similar storage.')}</p></header>
  <div class="cookie-notice">
  <section><h2>${t('Your choice')}</h2><p>${t('This site stores your preference in your browser for up to 180 days using local storage. You can change or withdraw it at any time using Cookie choices in the footer.')}</p><button type="button" class="button" data-cookie="open">${t('Cookie choices')}</button></section>
  <section><h2>${t('Optional analytics')}</h2><p>${esc(t('If you consent, Google Analytics can set _ga to distinguish browsers and _ga_<id> to keep track of sessions. This site sets those cookies to expire after 180 days.'))}</p><p>${t('Google receives analytics events, including the routes you visit and some actions on the site. Custom events do not include your password or contact form contents. Google Signals and ad personalization are disabled by the site’s tag.')}</p><a href="https://policies.google.com/technologies/partner-sites">${t('How Google uses data')}</a></section>
  <section><h2>${t('YouTube videos')}</h2><p>${t('Some projects include videos. The video only connects to YouTube when you choose to load it. YouTube handles that interaction under its own privacy policy.')}</p><a href="https://policies.google.com/privacy">${t('Google privacy policy')}</a></section>
  <section><h2>${t('Questions about your data')}</h2><p>${t('Lucas Escobar manages this portfolio. For questions or requests about your personal data, contact')} <a href="mailto:hello@lucasescobar.me">hello@lucasescobar.me</a>.</p></section>
- </div></div>${footer()}`;
+ </div></div>${editorialFooter()}`;
 }
 document.addEventListener('click', event => {
  const video = event.target.closest('[data-youtube]');
@@ -616,7 +684,7 @@ function updateSearchMetadata(){
   document.title = t(Object.hasOwn(titles,route)?titles[route]:'Page not found')+' — Lucas Escobar';
  }
 }
-function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(genericProjects&&Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='projects'?listing():route==='about'?about():route==='contact'?contact():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?gate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
+function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(genericProjects&&Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='projects'?listing():route==='about'?about():route==='contact'?contact():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?gate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;document.body.classList.toggle("editorial-page",!!root.querySelector(".editorial"));PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
 async function unlock(form){const slug=form.dataset.slug,input=form.elements.password,btn=form.querySelector('button'),err=form.querySelector('[role=alert]');btn.disabled=true;btn.textContent=t("Opening…");err.textContent='';try{if(!window.crypto?.subtle)throw new Error('unavailable');const bytes=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const cfg=DATA.encrypted,c=cfg.cases[slug],mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(cfg.salt),iterations:cfg.iterations,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(c.iv)},key,bytes(c.cipher));try{await PrivateMedia.open(key);}catch{throw Error('media');}unlocked[slug]=JSON.parse(new TextDecoder().decode(plain));input.value='';window.PORTFOLIO_ANALYTICS?.unlock(slug);if(route===slug)render(true);}catch(e){if(form.isConnected){err.textContent=e.message==='media'?t('Could not load the protected files. Please try again.'):e.message==='unavailable'?t("Please open this portfolio using HTTPS to unlock the case study."):t("That password didn’t match. Please try again.");input.value='';input.focus();}}finally{if(form.isConnected){btn.disabled=false;btn.innerHTML=`${t('Unlock case study')} <span aria-hidden="true">↗</span>`;}}}
 document.addEventListener('submit',e=>{if(e.target.id==='access-form'){e.preventDefault();unlock(e.target);}if(e.target.id==='contact-form'){e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')).trim(),msg=String(f.get('message')).trim();if(!name||!msg){document.querySelector('#contact-status').textContent=t("Please add your name and a short message.");return;}window.PORTFOLIO_ANALYTICS?.contactDraft();location.href='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t("Portfolio enquiry from ")+name)+'&body='+encodeURIComponent(t("Name: ")+name+'\n'+t('Email: ')+f.get('email')+'\n\n'+msg);document.querySelector('#contact-status').textContent=t("Your email app should open with a draft. If it doesn’t, email hello@lucasescobar.me directly.");}});
 document.addEventListener('click',e=>{const section=e.target.closest('[data-section]');if(section){e.preventDefault();const target=document.getElementById(section.dataset.section);target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});target.tabIndex=-1;target.focus({preventScroll:true});return;}const skip=e.target.closest('.skip');if(skip){e.preventDefault();root.focus();root.scrollIntoView();return;}const zoom=e.target.closest('[data-image]');if(zoom){const preview=zoom.querySelector('img');if(!preview?.getAttribute('src'))return;lightbox.querySelector('img').src=preview.src;lightbox.querySelector('img').alt=zoom.dataset.caption;lightbox.querySelector('p').textContent=zoom.dataset.caption;lightbox.showModal();document.body.classList.add('modal-open');}});
