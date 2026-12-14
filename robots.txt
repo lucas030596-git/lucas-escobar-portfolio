@@ -4,6 +4,7 @@ Allow: /assets/*.css
 Allow: /assets/*.woff2
 Allow: /assets/petalo.js
 Allow: /assets/bio.js
+Allow: /assets/sketches.js
 Allow: /assets/bio/
 Allow: /assets/work/
 Allow: /assets/petalo.svg

@@ -32,7 +32,7 @@ async function files(dir){
  }
  return result.sort();
 }
-export const isPublic=name=>/^(?:bio\/[a-z-]+\.svg|work\/[a-z-]+\.svg|lucas\.webp|petalo(?:-lime)?\.svg|petalo-social\.png|social-preview-v1\.jpg|font-\d+\.woff2|archivo-latin-900-normal\.woff2|archivo-LICENSE\.txt|(?:petalo|contact|preview|bio|thinking|work|experience)\.css|(?:petalo|bio|private-media|demo-shell)\.js|demo-shell\.html)$/.test(name);
+export const isPublic=name=>/^(?:bio\/[a-z-]+\.svg|work\/[a-z-]+\.svg|lucas\.webp|petalo(?:-lime)?\.svg|petalo-social\.png|social-preview-v1\.jpg|font-\d+\.woff2|archivo-latin-900-normal\.woff2|archivo-LICENSE\.txt|(?:petalo|contact|preview|bio|thinking|work|experience)\.css|(?:petalo|bio|sketches|private-media|demo-shell)\.js|demo-shell\.html)$/.test(name);
 export const originals=async()=> (await files('assets')).filter(n=>!n.startsWith('vault/')&&!isPublic(n));
 const fileId=payload=>payload.subarray(0,12).toString('hex');
 export async function checkVault(cases){

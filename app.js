@@ -88,9 +88,9 @@ function publicPreview(slug){
  return `<div class="editorial preview" data-case="${project.slug}">
   <div class="preview-line"><a href="#/projects">← ${labels[0]}</a><span>${project.number} / 06</span></div>
   <div class="preview-grid">
-   <div class="preview-art"><img src="assets/work/${project.slug}.svg" alt=""></div>
    <div class="preview-copy"><p class="preview-topic">${labels[i+1]}</p><h1>${question}</h1>
     <p>${intro}</p><h2>${thinking}</h2><p>${lens}</p></div>
+   <work-sketch class="preview-art" data-lang="${language}"><img src="assets/work/${project.slug}.svg" alt=""></work-sketch>
   </div>
   <div class="preview-access">
    <div><h2>${full}</h2><p>${why}</p></div>

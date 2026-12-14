@@ -140,3 +140,92 @@
  .case-key summary span {transition:transform .22s ease}
 }
 @keyframes preview-in {from{opacity:0;translate:0 10px}}
+/* Only the public, illustrated exercises use these styles. */
+work-sketch.preview-art {
+ --plum:#302146;--cream:#fff8ec;--acid:#ddfa64;
+ display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
+ height:auto;min-width:0;container-type:inline-size;overflow:visible;
+ background-size:100% 54px,54px 100%;color:var(--plum);
+ padding:0 clamp(16px,2vw,32px) clamp(16px,2vw,32px);font-size:17px;
+}
+.sk-head {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;font-weight:600;font-size:15px}
+.sk-head span {letter-spacing:.04em;font-size:.8em;text-transform:uppercase;font-weight:700}
+.editorial work-sketch button {
+ appearance:none;border:none;border-radius:0;min-height:44px;padding:0;
+ background:none;color:inherit;touch-action:manipulation;font-weight:600;
+}
+.editorial work-sketch button:focus-visible {outline:3px solid var(--plum);outline-offset:2px}
+.sk-head button:hover,.sk-link:hover {text-decoration:underline}
+.editorial work-sketch h2 {
+ font:900 clamp(21px,5.3cqw,31px)/1.04 Archivo,sans-serif;letter-spacing:-.04em;text-wrap:balance;
+}
+.sk-stage {display:grid;justify-items:center;width:100%;margin:clamp(18px,5cqw,32px) 0;align-content:center;gap:10px;line-height:1.15}
+.sk-stage svg {display:block;width:100%;pointer-events:none;overflow:visible}
+.sk-stage>svg {max-width:375px}
+.editorial .sk-answer {
+ font-size:clamp(16px,3.9cqw,20px);font-weight:600;line-height:1.24;
+ padding-top:12px;border-top:1px solid #30214675;min-height:4.5em;text-wrap:pretty;
+}
+.sk-phones,.sk-plans,.sk-picks,.sk-people,.sk-scores {width:100%;max-width:380px;display:flex;justify-content:center}
+.sk-phones {gap:4%;align-items:flex-start}
+.sk-phones button {flex:1;min-width:0;display:grid;justify-items:center}
+.sk-phones button:disabled {cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+.sk-phones button[aria-pressed=true] svg {translate:0 6px;opacity:.64}
+.sk-phones b {font-size:clamp(14px,4.8cqw,18px);margin:8px 0 4px}
+.sk-phones small {font-size:clamp(12px,4cqw,15px);font-weight:500}
+.sk-phones button[aria-pressed=true] small {text-decoration:underline}
+.sk-picks {gap:6px}
+.sk-stage .sk-picks button {
+ border:2px solid var(--plum);background:var(--cream);min-width:0;
+ flex:1;font-size:clamp(14px,4cqw,17px);box-shadow:2px 3px var(--plum);padding:4px 2px;
+}
+.sk-stage .sk-picks [aria-pressed=true] {background:var(--plum);color:var(--cream);box-shadow:none;translate:1px 2px}
+.sk-plans {gap:2%;margin:6px 0 10px}
+.sk-plan {position:relative;width:30%;transform-origin:50% 95%;rotate:-7deg}
+.sk-plan:nth-child(2) {rotate:0deg}
+.sk-plan:last-child {rotate:7deg}
+.sk-plan.chosen {translate:0 -10px;rotate:0deg;scale:1.05}
+.sk-plan b {position:absolute;inset:67% 0 auto;text-align:center;font-size:clamp(14px,5cqw,21px);font-weight:700}
+.sk-people {max-width:340px;display:grid;gap:4px 10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk-stage .sk-link {text-decoration:underline;text-underline-offset:4px;font-size:16px}
+.sk-payment {display:flex;align-items:center;justify-content:center;width:100%;max-width:390px;padding-block:6px}
+.sk-credit,.sk-field {border:3px solid var(--plum);border-radius:12px;box-shadow:4px 5px var(--plum)}
+.sk-credit {
+ width:38%;aspect-ratio:1.35;rotate:-9deg;background:var(--acid);
+ display:grid;align-content:space-between;padding:10px;letter-spacing:.1em;font-size:20px;
+}
+.sk-credit i {width:36%;height:15px;background:var(--plum);border-radius:3px}
+.sk-field {position:relative;width:70%;background:var(--cream);padding:12px;margin-left:-8%;font-size:clamp(14px,4.5cqw,17px)}
+.sk-field div {border:3px solid #bb2040;padding:7px;margin-top:7px;display:flex;justify-content:space-between;font-size:18px;font-weight:600}
+.sk-field b {color:#bb2040}
+.sk-field small {display:block;min-height:2.5em;margin-top:6px;color:#9e1037;font-size:.93em}
+.sk-field .valid {border-color:#226633}
+.sk-field .valid+small {color:#226633}
+.sk-game {width:100%;max-width:390px;display:grid;gap:16px}
+.sk-scores {gap:clamp(4px,2.5cqw,10px)}
+.sk-scores button {flex:1;display:grid;place-items:center;max-width:60px}
+.sk-scores span {display:grid;place-items:center;width:100%;aspect-ratio:1;background:var(--cream);border:2px solid;border-radius:50%;font-size:20px;box-shadow:1px 3px var(--plum)}
+.sk-scores [aria-pressed=true] span {background:var(--plum);color:var(--acid);border-color:var(--plum);box-shadow:none;translate:0 3px}
+@container (max-width:330px) {
+ .sk-head {font-size:14px}
+ .sk-head span {font-size:11px;letter-spacing:.01em}
+ .sk-phones {gap:2%}
+ .sk-phones small {font-size:12px}
+ .editorial .sk-answer {min-height:5.8em}
+ .sk-field {padding:8px;width:76%}
+ .sk-field small {min-height:2.5em}
+ .sk-credit {width:32%}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .sk-stage {animation:preview-in .42s ease-out both}
+ .sk-pop,.sk-plan.chosen svg,.sk-people [aria-pressed=true] svg g,.sk-scores [aria-pressed=true] span {
+  transform-box:fill-box;transform-origin:center;animation:sketch-pop .33s cubic-bezier(.18,.8,.22,1.35) both;
+ }
+ @keyframes sketch-pop {from {scale:.76;opacity:.45}}
+ .sk-stage button:active {scale:.96}
+}
+@media (hover:hover) {
+ .sk-phones button:enabled:hover svg,.sk-people button:hover svg {transform:translateY(-3px)}
+ .sk-scores button:hover span,.sk-picks button[aria-pressed=false]:hover {background:var(--acid)}
+ .sk-scores button[aria-pressed=true]:hover span {background:var(--plum)}
+}
