@@ -152,7 +152,7 @@
    contact_method: 'linkedin', page_route: currentRoute
   });
   if (url.hostname === 'www.dropbox.com' &&
-      url.pathname.endsWith('/CV-Lucas-Escobar-Product-Designer.pdf')) {
+      url.pathname.endsWith('/Lucas-Escobar-Rigol-Product-Designer.pdf')) {
    // A click on the CV link cannot confirm that the download completed.
    send('cv_click', { page_route: currentRoute });
   }

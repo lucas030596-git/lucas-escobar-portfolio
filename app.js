@@ -135,7 +135,7 @@ function mediaAttribute(name){
  return 'data-private="'+esc(name)+'"';
 }
 const LINKEDIN='https://www.linkedin.com/in/lucasescobar-uxuidesigner/';
-const CV='https://www.dropbox.com/scl/fi/fpqngu2htqx3f43pbw84t/CV-Lucas-Escobar-Product-Designer.pdf?rlkey=pfjb8fpx0lw7br0qf4uusk5in&st=hapngzck&dl=1';
+const CV='https://www.dropbox.com/scl/fi/twafhultwd3hcxq24utp7/Lucas-Escobar-Rigol-Product-Designer.pdf?rlkey=gbt2x5ukjfyztrp0chx5x4oje&dl=1';
 let route='home';
 function image(name,alt,cls='',lazy=true,width,height){return `<img ${mediaAttribute(name)} alt="${esc(alt)}" class="${cls}" ${width&&height?`width="${Number(width)}" height="${Number(height)}"`:''} ${lazy?'loading="lazy"':''} decoding="async">`;}
 const link=(label,href)=>`<a class="text-link" href="${href}">${label}<span aria-hidden="true">↗</span></a>`;
