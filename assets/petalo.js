@@ -77,6 +77,24 @@ window.Petalo = (() => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const folio = document.querySelector('main > .folio');
     const panels = [cover];
+    const introStops = [.31,.735,1];
+    // The panels share a fixed stage. Place real snap targets on the scroll track.
+    const stops = [];
+    function placeStops(){
+      const offsets = distance ? [0,...introStops.slice(0,-1).map(t=>distance*t)] : [];
+      panels.forEach((_,i)=>offsets.push(distance+i*stride));
+      while(stops.length>offsets.length) stops.pop().remove();
+      offsets.forEach((offset,i)=>{
+        if(!stops[i]){
+          const stop=document.createElement('span');
+          stop.className='petalo-stop';
+          stop.setAttribute('aria-hidden','true');
+          scene.append(stop);
+          stops.push(stop);
+        }
+        stops[i].style.top=Math.round(offset)+'px';
+      });
+    }
     let active = -1;
     let restoring = startY > 0 && previous >= 0;
     let stride = 0;
@@ -269,6 +287,7 @@ window.Petalo = (() => {
       distance = Math.max(0,track-stride*(panels.length-1));
       measuredReduce = reduce.matches;
       if (measuredReduce) distance = 0;
+      if (folio) placeStops();
       if (folio && !oldStride) {
         window.scrollTo({top:startY,behavior:'instant'});
       } else if (folio && oldStride && (changedBoard || Math.abs(oldStride-stride)>1 || Math.abs(distance-oldDistance)>1)) {
@@ -406,7 +425,7 @@ window.Petalo = (() => {
         fade.onfinish = finish;
       };
     }
-    next.addEventListener('click',()=>jump([.31,.735,1].find(x=>x>progress+.025) ?? 1),{signal});
+    next.addEventListener('click',()=>jump(introStops.find(x=>x>progress+.025) ?? 1),{signal});
     skip.addEventListener('click',()=>jump(1,true),{signal});
     brand.addEventListener('click',event=>{
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;

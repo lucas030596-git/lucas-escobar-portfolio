@@ -100,11 +100,24 @@
 @keyframes work-in {from{opacity:.3;transform:translateY(22px)}to{opacity:1;transform:none}}
 /* The home page uses one sticky stage. The document supplies only the scroll distance. */
 .petalo-deck {
+  position:relative;
   --intro-length:288;
   --panel-length:76;
   --scroll-unit:1svh;
   height:calc(100dvh + (var(--intro-length) + var(--steps)*var(--panel-length))*var(--scroll-unit));
   overflow-anchor:none;
+}
+.petalo-stop {display:none}
+@media (pointer:coarse), (max-width:760px) {
+  html:has(.petalo-home .petalo-deck) {
+    scroll-snap-type:y mandatory;
+    scroll-padding-top:0;
+  }
+  .petalo-deck {--intro-length:144;--panel-length:52}
+  .petalo-stop {
+    display:block;position:absolute;left:0;width:100%;height:1px;
+    pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always;
+  }
 }
 /* Keep wheel travel consistent across monitor heights, leaving touch momentum native. */
 @media (hover:hover) and (pointer:fine) and (min-width:761px) {
