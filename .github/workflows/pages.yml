@@ -1,0 +1,57 @@
+name: Deploy portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+env:
+  PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out portfolio
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate portfolio before deployment
+        run: |
+          node --check app.js
+          node --check assets/private-media.js
+          node --check analytics.js
+          node --check translations.js
+          node --check content.js
+          node scripts/encrypt-case.mjs --self-test
+          node scripts/validate-portfolio.mjs
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Stage public site files
+        run: |
+          mkdir -p "$RUNNER_TEMP/portfolio"
+          cp -R .nojekyll index.html robots.txt sitemap.xml favicon.svg styles.css app.js analytics.js portfolio-config.js translations.js content.js assets "$RUNNER_TEMP/portfolio/"
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ env.PAGES_ARTIFACT }}
+          path: ${{ runner.temp }}/portfolio
+      - name: Deploy portfolio
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}

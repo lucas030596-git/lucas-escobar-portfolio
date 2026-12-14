@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GF1fU28Sx9cK7evCM5X1P3DOaz9hN//uc0P0hr7Fh9g=' blob:; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Portfolio</title>
+</head>
+<body>
+<script>'use strict';
+// Sandboxed, opaque origin. The parent only answers the active case frame.
+if(parent!==window){
+ const channel=new MessageChannel();
+ channel.port1.onmessage=({data})=>{
+  channel.port1.close();
+  const style=document.createElement('style');
+  style.textContent=data.css;
+  document.head.append(style);
+  const body=data.html.split('<body>')[1].split('<script')[0];
+  document.body.innerHTML=body;
+  const urls=data.images.map(bytes=>URL.createObjectURL(new Blob([bytes],{type:'image/webp'})));
+  const code=data.js.replace(/image-([1-7])\.webp/g,(_,i)=>urls[Number(i)-1]);
+  const script=document.createElement('script');
+  script.src=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  document.body.append(script);
+ };
+ parent.postMessage('demo-ready',location.protocol==='file:'?'*':location.origin,[channel.port2]);
+}</script>
+</body>
+</html>

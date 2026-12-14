@@ -1,0 +1,15 @@
+User-agent: *
+Disallow: /assets/
+Allow: /assets/*.css
+Allow: /assets/*.woff2
+Allow: /assets/petalo.js
+Allow: /assets/bio.js
+Allow: /assets/bio/
+Allow: /assets/work/
+Allow: /assets/petalo.svg
+Allow: /assets/petalo-lime.svg
+Allow: /assets/petalo-social.png
+Allow: /assets/lucas.webp
+Allow: /assets/private-media.js
+
+Sitemap: https://lucasescobar.me/sitemap.xml

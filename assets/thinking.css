@@ -1,0 +1,80 @@
+/* Two questions share the stage and the same header. */
+.thinking .petalo-stage {background:var(--cobalt)}
+.thinking .nav .brand {
+  background:url(petalo-lime.svg) center / contain no-repeat;
+}
+.thinking .brand img {visibility:hidden}
+.thinking .language-links a:not([aria-current]):not(:hover) {background:transparent;color:#fff7e9}
+.thinking :is(a,button):focus-visible {outline-color:#fff7e9}
+.petalo-deck .thought.deck-panel:not(.petalo-cover) {
+  --cream:#fff7e9;
+  --type:11.65vw;
+  display:grid;grid-template-rows:12% 56% 1fr auto;
+  padding-bottom:4.35svh;color:var(--cream);
+  border-color:#fff7e96b;
+}
+.petalo-deck #rethink.thought {--type:9.55vw}
+:lang(pt) .petalo-deck #approach.thought {--type:10.45vw}
+.thought-meta,.thought-actions {display:flex;align-items:center;justify-content:space-between}
+.thought-meta {font-size:clamp(14px,1.32vw,22px);font-weight:600}
+.thought-meta span:first-child {color:var(--lime)}
+.thought button,#experience .history-back {
+  min-height:44px;color:inherit;background:none;border:0;padding:0;
+  cursor:pointer;font:inherit;letter-spacing:-.02em;
+}
+.thought-meta button {min-width:80px;text-align:right}
+.thought h2 {
+  display:grid;align-items:center;letter-spacing:-.03em;margin:0 0 0 -.045em;
+  font:900 min(var(--type),18.65svh,182px)/1.01 Archivo,sans-serif;
+}
+.thought h2 > span > span {display:block;white-space:nowrap;overflow:clip;padding:.06em 0;margin:-.06em 0}
+.thought h2 b {display:block;font-weight:inherit}
+.thought h2 > span > span:last-child {color:var(--lime)}
+.narrow-question {display:none}
+.thought p {
+  margin:0;border-top:1px solid #fff7e96b;padding:4.1svh 47% 0 0;
+  font-size:min(1.88vw,3svh,31px);font-weight:500;letter-spacing:-.02em;line-height:1.37;
+}
+.thought-actions {font-size:clamp(16px,1.4vw,22px);font-weight:500}
+.thought-actions button:last-child,#experience .history-cv {
+  display:flex;align-items:center;justify-content:flex-start;min-height:44px;
+  width:20%;padding-inline:2vw;height:8.1svh;background:var(--lime);color:var(--ink);
+  font-size:clamp(17px,1.81vw,29px);font-weight:600;letter-spacing:-.035em;
+}
+.thought button:hover,#experience .history-cv:hover {text-decoration:underline}
+@media(orientation:portrait), (max-width:700px) and (min-height:540px) {
+  .petalo-deck .thought.deck-panel:not(.petalo-cover) {
+    --type:14.3vw;grid-template-rows:12% 46% 1fr auto;padding-bottom:5.9svh;
+  }
+  .petalo-deck #rethink.thought {--type:11.48vw}
+  :lang(en) .petalo-deck #rethink.thought {--type:13.56vw}
+  :lang(pt) .petalo-deck #approach.thought {--type:12.15vw}
+  :lang(pt) .petalo-deck #rethink.thought {--type:13.45vw}
+  .wide-question {display:none}
+  .narrow-question {display:block}
+  .thought h2 {font-size:min(var(--type),9svh);line-height:min(18.95vw,8.8svh)}
+  .thought p {font-size:clamp(15px,min(4.62vw,2.35svh),25px);line-height:1.44;padding:3.25svh 0 0}
+  .thought-actions {font-size:clamp(14px,4.35vw,22px)}
+  .thought-actions button:last-child {height:6.75svh;width:48.2%;padding:0 5%;font-size:clamp(15px,4.62vw,24px)}
+
+}
+@media(max-height:650px) and (orientation:portrait) {
+  .thought p {font-size:14px;line-height:1.3;padding-top:2svh}
+  .petalo-deck .thought.deck-panel:not(.petalo-cover) {grid-template-rows:12% 43% 1fr auto;padding-bottom:3svh}
+}
+@media(max-height:560px) and (orientation:landscape) {
+  .petalo-deck .thought.deck-panel:not(.petalo-cover) {grid-template-rows:16% 46% 1fr auto;padding-bottom:2svh}
+  .thought h2 {font-size:15svh}
+  .thought p {font-size:clamp(12px,3.55svh,18px);padding:1.2svh 18% 0 0;line-height:1.18}
+  .thought-actions button:last-child {width:auto;font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .petalo-deck .petalo-stage {transition:background-color .36s ease-in-out}
+  .petalo-deck .deck-built.thought > :is(h2,.thought-meta,.thought-actions) {animation:none}
+  .thought.deck-built h2 b {animation:question-in .48s cubic-bezier(.36,0,.16,1) .1s both}
+  .thought h2 > span > span:nth-child(2) b {animation-delay:.155s}
+  .thought h2 > span > span:nth-child(3) b {animation-delay:.21s}
+  .petalo-deck .deck-built.thought > p {animation:thought-caption .36s ease-out .24s both}
+}
+@keyframes question-in {from{translate:0 calc(var(--direction)*115%)}to{translate:0 0}}
+@keyframes thought-caption {from{opacity:0}to{opacity:1}}

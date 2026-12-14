@@ -1,0 +1,160 @@
+/* One board, in the mosaic on desktop and on its own panel on small screens. */
+.petalo-deck .deck-panel:is(#bio,#chess) {
+  --salmon:#ff967b;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2svh;
+  padding:2.8svh 0;
+}
+.bio-mosaic {
+  display:grid;grid-template-columns:1fr 1fr 1.83% 1fr 1fr;
+  grid-template-rows:minmax(0,1fr) minmax(0,.975fr);row-gap:1.8svh;
+  container-type:size;
+}
+.bio-intro {grid-area:1/1/2/3;padding-right:4%}
+.bio-intro h2,.bio-game h2,.bio-language b {
+  margin:0;white-space:pre-line;font:900 min(7.85cqw,15.75cqh)/.92 Archivo,sans-serif;
+  color:var(--cobalt);letter-spacing:-.04em;
+}
+.bio-intro p {
+  font-size:min(1.61cqw,3.26cqh);letter-spacing:-.01em;line-height:1.29;
+  font-weight:500;margin:3.6cqh 0 0;max-width:53ch;
+}
+.bio-portrait,.bio-city img {width:100%;height:100%;object-fit:cover;display:block}
+.bio-portrait {grid-area:1/4;object-position:center 42%}
+.bio-city {grid-area:1/5;position:relative;background:#aacbff;overflow:hidden}
+.bio-city img {object-position:center bottom}
+.bio-city span {position:absolute;top:6%;left:6%;font-size:min(1.38cqw,3cqh);font-weight:600;letter-spacing:-.01em}
+.bio-reading,.bio-language {
+  display:grid;grid-template-rows:auto minmax(0,1fr);font-weight:600;
+  font-size:min(1.98cqw,4cqh);line-height:1.2;letter-spacing:-.03em;padding:1.5cqw;
+}
+.bio-reading {grid-area:2/1;background:#c8b6f3}
+.bio-reading img {width:91%;height:96%;min-height:0;object-fit:contain;justify-self:center;align-self:end}
+.bio-language {grid-area:2/2;background:var(--lime)}
+.bio-language b {font-size:min(12.1cqw,24cqh);letter-spacing:-.06em;align-self:center}
+.bio-actions,.chess-options {display:flex;align-items:center;justify-content:space-between}
+.bio-actions button,.bio-play,.chess-options button {
+  display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;
+  color:var(--ink);background:var(--lime);font:600 clamp(16px,1.53vw,25px)/1.15 'Instrument Sans',sans-serif;
+  border:0;letter-spacing:-.03em;
+}
+.bio-play {display:none}
+.bio-actions button {height:6.2svh}
+.bio-actions button:first-child {background:transparent;color:var(--cobalt);font-size:clamp(16px,1.4vw,22px);padding:0}
+.bio-actions button:last-child {width:19.5%;justify-content:flex-start;padding-left:2vw}
+.bio-actions button:hover,.bio-play:hover {text-decoration:underline}
+.bio-game {
+  grid-area:2/4/3/6;display:grid;align-items:start;container-type:size;
+  background:var(--salmon);grid-template-columns:46% 1fr;grid-template-rows:auto 1fr auto;
+  padding:3.7cqh 2.1cqw 4.5cqh 1.85cqw;
+}
+.bio-game h2 {color:var(--ink);font-size:min(8.66cqw,19cqh);line-height:1.05}
+.bio-game p {margin:8cqh 0 0;font-size:min(3.22cqw,7.12cqh);line-height:1.22;letter-spacing:-.02em;font-weight:500}
+.chess-options {gap:2cqw}
+.chess-options button {
+  background:var(--ink);color:#fff7e9;flex:1;height:19cqh;
+  font-size:min(3.22cqw,7.3cqh);min-height:min(44px,20cqh);
+}
+.chess-options [data-move="1"],.bio-game[data-rank="8"] .chess-options button:not([data-move="1"]) {display:none}
+.bio-game[data-rank="8"] .chess-options [data-move="1"] {display:flex}
+.chess-board {
+  grid-area:1/2/4/3;align-self:center;justify-self:end;position:relative;
+  width:min(44cqw,100cqh);aspect-ratio:1;background:url(bio/board.svg) center/100% 100% no-repeat;
+  container-type:inline-size;
+}
+.chess-ranks,.chess-files {
+  position:absolute;display:grid;text-align:center;align-items:center;
+  font-size:clamp(10px,4.55cqw,16px);font-weight:600;line-height:1;
+}
+.chess-files {top:101.5%;width:100%;grid-template-columns:repeat(8,1fr)}
+.chess-ranks {right:103%;height:100%;grid-template-rows:repeat(8,1fr)}
+.chess-square,.chess-rook {position:absolute;left:50%;border:0;width:12.5%;height:12.5%;padding:0}
+.chess-square {background:none;top:0;cursor:pointer}
+.chess-square[data-move="7"] {top:12.5%}
+.chess-square:disabled {cursor:default}
+.chess-rook {top:87.5%;background:var(--lime) url(bio/rook.svg) center/contain no-repeat;pointer-events:none}
+.bio-game[data-rank="7"] .chess-rook {transform:translateY(-600%);background-color:#ffbd8d}
+.bio-game[data-rank="8"] .chess-rook {transform:translateY(-700%)}
+@media(hover:hover) {
+  .chess-options button:hover {background:var(--cobalt)}
+  .chess-square:enabled:hover {box-shadow:inset 0 0 0 3px var(--cobalt)}
+}
+@media(orientation:portrait),(max-width:900px) {
+  .bio-mosaic {grid-template-columns:1fr 1fr;grid-template-rows:31% 26% 26% 10%;align-content:space-between;row-gap:0}
+  .bio-intro {grid-area:1/1/2/3;padding:0}
+  .bio-intro h2 {font-size:min(15.45cqw,8cqh)}
+  .bio-intro p {font-size:min(4.9cqw,2.6cqh);margin:2.2cqh 0 0;line-height:1.25}
+  .bio-portrait {grid-area:2/1}
+  .bio-city {grid-area:2/2}
+  .bio-city span {font-size:min(3.66cqw,2.1cqh)}
+  .bio-reading,.bio-language {padding:3.5cqw}
+  .bio-reading {grid-area:3/1;font-size:min(5.5cqw,3.2cqh)}
+  .bio-language {grid-area:3/2;font-size:min(4.2cqw,2.5cqh)}
+  .bio-language b {font-size:min(24.7cqw,13cqh)}
+  .bio-play {display:flex;grid-area:4/1/5/3;background:var(--salmon);justify-content:flex-start;padding:0 5%;font-size:min(6.7cqw,3.8cqh)}
+  .bio-actions button {height:5.7svh}
+  .bio-actions button:last-child {width:47.5%;padding-left:4.3vw}
+  #chess .bio-game {grid-area:1/1;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) 20% 10%;padding:2.1svh 4.85vw 3.3svh}
+  .bio-game h2 {font-size:min(15cqw,8svh)}
+  .chess-board {grid-area:2/1;align-self:center;justify-self:center;width:min(94cqw,48cqh);margin-bottom:3cqh}
+  .bio-game p {margin:1.7cqh 0 0;font-size:min(5.85cqw,3.45cqh);line-height:1.28}
+  .chess-options {gap:3.45cqw;align-self:end}
+  .chess-options button {height:8.8cqh;min-height:44px;font-size:clamp(16px,6.55cqw,23px)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .chess-rook {transition:transform .38s cubic-bezier(.36,0,.14,1),background-color .18s}
+  .deck-built .bio-mosaic > * {animation:deck-rise .48s var(--ease) .11s both}
+  .deck-built .bio-mosaic > :nth-child(2) {animation-delay:.16s}
+  .deck-built .bio-mosaic > :nth-child(3) {animation-delay:.2s}
+  .deck-built .bio-mosaic > :nth-child(n+4) {animation-delay:.25s}
+  .deck-built .bio-language b {animation:oi-in .55s var(--ease) .32s both}
+  #chess.deck-built .chess-board {animation:deck-rise .42s ease-out .15s both}
+}
+@keyframes oi-in {from {opacity:0;transform:scale(.84) rotate(-5deg)}}
+@media(orientation:portrait) {
+  .bio-intro p {font-size:clamp(13px,min(4.9cqw,2.83cqh),23px)}
+  .bio-city img {object-fit:fill}
+  .bio-city span {font-size:clamp(10px,3.66cqw,19px)}
+  .bio-language span {font-size:clamp(11px,4.2cqw,22px)}
+  .bio-game p {font-size:clamp(14px,min(5.85cqw,3.5cqh),24px)}
+}
+@media(orientation:landscape) and (max-width:900px) {
+  .bio-mosaic {
+    grid-template-columns:46% 27% 27%;grid-template-rows:49% 1fr 44px;gap:2% 0;
+  }
+  .bio-intro {grid-area:1/1/3/2;padding-right:5%}
+  .bio-intro h2 {font-size:min(6.45cqw,16cqh)}
+  .bio-intro p {font-size:clamp(12px,min(2.35cqw,5.65cqh),18px);margin-top:3cqh}
+  .bio-portrait {grid-area:1/2;object-position:center 33%}
+  .bio-city {grid-area:1/3}
+  .bio-city img {object-fit:fill}
+  .bio-city span {font-size:clamp(10px,1.6cqw,15px)}
+  .bio-reading {grid-area:2/2/4/3}
+  .bio-language {grid-area:2/3/4/4}
+  .bio-language,.bio-reading {padding:1.1cqw;font-size:min(2cqw,5.5cqh)}
+  .bio-language b {font-size:min(13cqw,26cqh)}
+  .bio-play {grid-area:3/1;width:95%;font-size:16px}
+  #chess .bio-game {
+    grid-template-columns:45% 55%;grid-template-rows:auto 1fr auto;
+    padding:3svh 4vw 5.5svh;
+  }
+  .bio-game h2 {font-size:min(7cqw,19cqh)}
+  .chess-board {grid-area:1/2/4/3;justify-self:center;width:min(46cqw,99cqh);margin:0}
+  .bio-game p {font-size:clamp(14px,7.5cqh,20px);margin:4cqh 0 0}
+  .chess-options button {font-size:17px;height:44px}
+  .bio-actions button:last-child {width:27%}
+}
+@media(min-width:901px) and (orientation:landscape) and (min-aspect-ratio:17/9) {
+  .bio-mosaic {max-width:166svh;width:100%;margin:auto;height:100%}
+  .bio-reading,.bio-language {padding:2.2cqh}
+  .bio-intro p {font-size:min(1.65cqw,3.8cqh)}
+  .bio-game p {font-size:min(3.2cqw,8cqh);margin-top:4cqh}
+}
+@media(orientation:portrait) and (max-height:680px) {
+  .bio-mosaic {grid-template-rows:35% 24% 24% 44px}
+  .bio-intro p {margin-top:1.5cqh;line-height:1.18}
+  .bio-city span {top:3%}
+}
+@media(orientation:landscape) and (max-width:900px) {
+  .bio-city img {object-fit:cover;object-position:50% 28%}
+  .bio-city span {background:#aacbff;padding-inline:2px}
+}

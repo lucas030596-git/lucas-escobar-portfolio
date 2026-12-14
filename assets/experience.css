@@ -1,0 +1,118 @@
+/* The title and controls stay in place as the six rows share the available height. */
+#experience {
+  --rule:rgb(32 35 30 / .35);
+  --timing:320ms ease-in-out;
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  grid-template-rows:24% minmax(0,1fr) 12%;
+  transition:grid-template-rows var(--timing),opacity .19s ease-out,visibility 0s .19s;
+}
+.petalo-deck #experience.deck-current {
+  transition:grid-template-rows var(--timing),opacity .27s ease-out .055s;
+}
+#experience:has([aria-expanded="true"]) {grid-template-rows:24% minmax(0,1fr) 9%}
+#experience h2 {
+  grid-area:1/1/2/3;color:var(--cobalt);font:900 min(7.3vw,11.67svh,116px)/1 Archivo,sans-serif;
+  letter-spacing:-.05em;text-transform:uppercase;margin:0 0 0 -.045em;
+}
+#experience .history-cv {
+  grid-area:1/3;width:auto;min-width:min(17.2vw,270px);height:6.7svh;
+  font-size:clamp(15px,min(1.54vw,2.6svh),23px);justify-self:end;
+}
+.history-list {
+  grid-area:2/1/3/-1;display:flex;flex-direction:column;height:100%;
+  overflow:auto;overflow-anchor:none;border-bottom:1px solid var(--rule);
+}
+.position-row {display:flex;flex-direction:column;flex:1 0 auto;border-top:1px solid var(--rule)}
+.position-toggle {
+  flex:1;display:grid;align-items:center;grid-template-columns:21% 45% 29% 5%;
+  width:100%;min-height:44px;padding:0;border:0;background:transparent;
+  color:inherit;text-align:left;font:500 min(1.32vw,2.2svh,21px)/1.18 'Instrument Sans',sans-serif;
+  letter-spacing:-.025em;cursor:pointer;
+}
+.position-period {font-size:.9em}
+.position-toggle strong {font-size:min(2.64vw,4.25svh,42px);font-weight:600;letter-spacing:-.05em;line-height:1.04}
+.position-row:nth-child(5) .position-toggle strong {font-size:min(2.22vw,3.6svh,36px)}
+.position-icon {
+  display:grid;place-items:center;position:relative;justify-self:start;
+  width:1em;height:1em;font-size:clamp(22px,2.5vw,36px);
+}
+.position-icon::before,.position-icon::after {
+  content:'';position:absolute;width:.58em;height:max(2px,.075em);background:currentColor;
+}
+.position-icon::after {transform:rotate(90deg)}
+.position-toggle[aria-expanded=true] .position-icon::after {transform:rotate(0)}
+.position-row:has([aria-expanded=true]) {background:#e7ebd9}
+.position-toggle[aria-expanded=true],.position-toggle:hover {color:var(--cobalt)}
+.position-toggle[aria-expanded=true] .position-period {translate:1.25vw}
+.petalo-home #experience .position-toggle:focus-visible {outline-offset:-3px}
+.position-detail {display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+.position-detail[aria-hidden=false] {grid-template-rows:1fr;opacity:1;visibility:visible}
+.position-detail > div {min-height:0;overflow:hidden}
+.position-copy {margin:0 17% 0 21%;padding-bottom:2.35svh}
+.position-copy strong {display:none}
+.position-copy p {
+  margin:0 0 1.4svh;max-width:68ch;font-weight:500;letter-spacing:-.023em;
+  font-size:clamp(15px,min(1.53vw,2.46svh),25px);line-height:1.24;
+}
+.position-copy span {display:block;font-size:clamp(13px,min(1.12vw,1.8svh),18px);color:var(--cobalt);font-weight:600}
+#experience .history-back,#experience .deck-next {
+  color:var(--cobalt);font-size:clamp(15px,1.32vw,21px);font-weight:600;min-height:44px;
+}
+#experience .history-back {grid-area:3/1;justify-self:start}
+#experience .deck-next {grid-area:3/3;margin:0;padding:0;background:none;align-self:center;justify-self:end}
+#experience :is(.history-back,.deck-next):hover {text-decoration:underline}
+
+@media (orientation:portrait), (max-width:740px) and (min-height:500px) {
+  #experience {grid-template-rows:14% minmax(0,1fr) 14.5%;grid-template-columns:auto 1fr auto}
+  #experience:has([aria-expanded=true]) {grid-template-rows:14% minmax(0,1fr) 11.5%}
+  #experience h2 {grid-column:1/-1;font-size:min(11vw,6.5svh)}
+  #experience .history-cv {
+    grid-area:3/3;min-width:39vw;justify-content:center;
+    font-size:clamp(13px,4.1vw,20px);height:5.5svh;padding-inline:2.4vw;
+  }
+  .position-row:nth-child(5) {flex-basis:auto;padding-block:0}
+  .position-toggle {grid-template-columns:1fr 12%;grid-template-rows:auto auto;align-content:center;row-gap:.45svh}
+  .position-toggle strong {grid-area:1/1;font-size:min(6.16vw,2.87svh)}
+  .position-row:nth-child(5) .position-toggle strong {font-size:min(5.38vw,2.56svh);max-width:21ch}
+  .position-period {grid-area:2/1;font-size:clamp(12px,3.34vw,18px)}
+  .position-role {display:none}
+  .position-icon {grid-area:1/2/3/3;justify-self:center;font-size:clamp(22px,7.2vw,32px)}
+  .position-toggle[aria-expanded=true] :is(strong,.position-period) {translate:2.56vw}
+  .position-copy {margin:0 3%;padding-bottom:2svh}
+  .position-copy strong {display:block;font-size:clamp(14px,4.1vw,21px);color:var(--cobalt);letter-spacing:-.025em}
+  .position-copy p {font-size:clamp(14px,3.85vw,20px);line-height:1.33;margin:.85svh 0 1.25svh}
+  .position-copy span {font-size:clamp(12px,3.34vw,17px)}
+  .history-back span {display:none}
+  #experience .history-back {width:42px;text-align:left}
+  #experience .deck-next {grid-area:3/2;font-size:clamp(14px,3.85vw,20px);justify-self:start}
+}
+@media(max-height:680px) and (orientation:portrait) {
+  #experience,#experience:has([aria-expanded=true]) {grid-template-rows:12% minmax(0,1fr) 12%}
+  .position-copy {padding-bottom:6px}
+  .position-copy strong {font-size:13px}
+  .position-copy p {font-size:13px;margin:3px 0;line-height:1.2}
+  .position-toggle {row-gap:1px}
+  .position-row:nth-child(5) .position-toggle strong {max-width:none}
+}
+@media(max-height:560px) and (orientation:landscape) {
+  #experience,#experience:has([aria-expanded=true]) {grid-template-rows:52px minmax(0,1fr) 44px}
+  #experience h2 {font-size:8svh}
+  .position-toggle {font-size:13px;grid-template-columns:25% 39% 30% 6%}
+  .position-toggle strong,.position-row:nth-child(5) .position-toggle strong {font-size:16px}
+  .position-copy {margin:0 7% 0 25%}
+  .position-toggle[aria-expanded=true] .position-period {translate:0}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .position-row {transition:background-color var(--timing)}
+  .position-toggle {transition:color var(--timing)}
+  .position-toggle :is(strong,.position-period) {transition:translate var(--timing)}
+  .position-icon::after {transition:transform var(--timing)}
+  .position-detail {transition:grid-template-rows var(--timing),opacity .16s,visibility 0s .32s}
+  .position-detail[aria-hidden=false] {transition:grid-template-rows var(--timing),opacity .22s .10s}
+  .position-copy {transform:translateY(-6px);transition:transform var(--timing)}
+  .position-detail[aria-hidden=false] .position-copy {transform:none}
+  .deck-built .position-row {animation:deck-rise .32s ease-out .12s both}
+}
+@media(prefers-reduced-motion:reduce) {
+  .petalo-deck #experience.deck-panel {transition:none}
+}

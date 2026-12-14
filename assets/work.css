@@ -1,0 +1,223 @@
+.folio {
+  --cobalt:#2840c4;
+  --gap:clamp(12px,1.12vw,22px);
+  margin:0 var(--edge,4.445vw);
+  max-width:1450px;
+  container-type:inline-size;
+}
+.folio-page {margin:auto; width:min(91%,1450px)}
+.folio-spread {
+  padding-block:clamp(20px,2.1vw,36px) clamp(36px,5svh,76px);
+  scroll-margin-top:calc(var(--bar,100px) - 100px);
+  outline:none;
+}
+.folio-heading,.folio-actions {display:flex;align-items:center;gap:2cqw}
+.folio-heading {justify-content:space-between;align-items:baseline;margin-bottom:2.1cqw}
+.folio-heading :is(h1,h2) {
+  margin:0 0 0 -.045em; color:var(--cobalt);
+  font:900 6.94cqw/1 Archivo,sans-serif;letter-spacing:-.05em;text-transform:uppercase;
+}
+.folio-heading span {font-size:1.85cqw;font-weight:600;letter-spacing:-.045em}
+.folio-grid {
+  display:grid; gap:var(--gap);grid-template-columns:1.41fr 1fr;
+  grid-template-rows:repeat(2,1fr); height:38.42cqw;
+}
+#more-work .folio-grid {grid-template-columns:1fr 1.41fr}
+.folio-card {
+  display:grid; grid-template-columns:1fr 49%;grid-template-rows:1fr auto;
+  min-height:0;overflow:hidden;padding:1.75cqw;background:#b0e1ca;color:var(--ink);
+  font-size:2.65cqw; font-weight:600;letter-spacing:-.05em;line-height:1.03;
+}
+.folio-card[data-case="plan-selection"] {background:#ffd378}
+.folio-card[data-case="bulk-workflows"] {background:#abc6ff}
+.folio-card[data-case="accessibility-and-privacy"] {background:#f4bdd4}
+.folio-card[data-case="post-game-feedback"] {background:#ff967b}
+.folio-card img {
+  width:100%;height:100%;object-fit:contain;min-height:0;
+  grid-area:1 / 2 / 3 / 3;transition:transform .45s cubic-bezier(.2,.65,.2,1);
+}
+.folio-card span:first-child {max-width:10ch;text-wrap:balance}
+.folio-card span:nth-child(2) {grid-area:2 / 1;justify-self:start;transition:transform .35s}
+.folio-large {
+  grid-area:1 / 1 / 3 / 2;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);
+  background:#c8b6f3;padding:2.1cqw;font-size:4cqw;
+}
+.folio-large span:first-child {max-width:none;line-height:1.18}
+.folio-large span:nth-child(2) {grid-area:1 / 2}
+.folio-large img {grid-area:2 / 1 / 3 / 3;padding-top:1.6cqw}
+#more-work .folio-large {grid-column:2}
+.folio-access {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.folio-actions {padding-top:2cqw;font-size:clamp(16px,1.4cqw,22px);letter-spacing:-.025em}
+.folio-actions a {color:var(--cobalt);font-weight:600;padding:10px 0}
+.folio-actions a:hover {text-decoration:underline}
+.folio-actions button {
+  border:0;background:var(--lime);margin-left:auto;cursor:pointer;color:var(--ink);
+  padding:.75em 1.25em;font:600 clamp(18px,1.85cqw,30px)/1.15 'Instrument Sans',sans-serif;letter-spacing:-.045em;
+}
+.folio-actions button:hover {background:var(--cobalt);color:white}
+.folio :is(a,button):focus-visible {outline:3px solid var(--cobalt);outline-offset:3px}
+.folio .public-project-note {margin:0 0 3rem}
+@media(max-width:760px) {
+  .folio {--gap:clamp(9px,2.56vw,16px)}
+  .folio-page {width:84.1vw}
+  .folio-spread {padding-block:18px 36px}
+  .petalo-home .folio-spread {scroll-margin-top:8px}
+  .folio-heading {margin-bottom:5.6cqw}
+  .folio-heading :is(h1,h2) {font-size:11.35cqw}
+  .folio-heading span {font-size:4.35cqw}
+  .folio-grid,#more-work .folio-grid {height:auto;display:flex;flex-direction:column}
+  .folio-card {height:36cqw;padding:3cqw 4.3cqw; font-size:6cqw;grid-template-columns:1fr 50%}
+  :lang(pt) .folio-page .folio-card[data-case="network-monitoring"] {font-size:5.4cqw}
+  .folio-large {height:85cqw;font-size:7.8cqw;padding:4cqw;grid-template-columns:1fr auto}
+  .folio-large img {padding:4cqw 0 3cqw}
+  .folio-actions {display:grid; grid-template-columns:1fr auto;gap:0 2cqw;padding-top:5cqw;font-size:clamp(13px,4.3cqw,18px)}
+  .folio-actions a {padding:6px 0;min-height:38px}
+  .folio-actions button {grid-area:1/2/3/3; font-size:clamp(15px,5.1cqw,22px);padding:1em .9em;min-width:39cqw}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .folio-card:hover img {transform:scale(1.04) rotate(-1deg)}
+  .folio-card:hover span:nth-child(2) {transform:translate(3px,-3px)}
+}
+/* Scroll-linked timelines leave the document and keyboard focus in native order. */
+@supports (animation-timeline:view()) {
+  @media(prefers-reduced-motion:no-preference) {
+    .petalo-cover button span {animation:point-down linear both;animation-timeline:view();animation-range:cover 20% cover 65%}
+    .folio-heading {position:relative;isolation:isolate}
+    .folio-heading::before {
+      content:'';position:absolute;inset:0;z-index:-1;background:var(--lime);transform-origin:left;
+      animation:lime-rule linear both;animation-timeline:view();animation-range:entry 0% cover 40%;
+    }
+    .folio-card {animation:work-in linear both;animation-timeline:view();animation-range:entry 0% entry 48%}
+    .folio-card:focus-visible {animation:none}
+  }
+}
+@keyframes point-down {to{transform:rotate(45deg)}}
+@keyframes lime-rule {
+  from {transform:scale(1,1)}
+  58% {transform:scale(1,.06);transform-origin:bottom}
+  to {transform:scale(0,.06);transform-origin:bottom left}
+}
+@keyframes work-in {from{opacity:.3;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* The home page uses one sticky stage. The document supplies only the scroll distance. */
+.petalo-deck {
+  --intro-length:288;
+  --panel-length:76;
+  --scroll-unit:1svh;
+  height:calc(100dvh + (var(--intro-length) + var(--steps)*var(--panel-length))*var(--scroll-unit));
+  overflow-anchor:none;
+}
+/* Keep wheel travel consistent across monitor heights, leaving touch momentum native. */
+@media (hover:hover) and (pointer:fine) and (min-width:761px) {
+  .petalo-deck {
+    --scroll-unit:1px;
+    --intro-length:1600;
+    --panel-length:320;
+  }
+}
+.petalo-deck .petalo-stage {height:100dvh;overflow:clip}
+.petalo-deck .folio {position:absolute;inset:0 var(--edge);margin:0;pointer-events:none}
+.petalo-deck .folio > .public-project-note {display:none}
+.petalo-deck .deck-panel:not(.petalo-cover) {
+  position:absolute;inset:var(--bar) var(--edge) 0;
+  border-top:1px solid var(--line);outline:none;
+  visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .19s ease-out,visibility 0s .19s;
+}
+.petalo-deck .deck-panel.deck-current:not(.petalo-cover) {
+  visibility:visible;opacity:1;pointer-events:auto;
+  transition:opacity .27s ease-out .055s,visibility 0s;
+}
+.petalo-deck .deck-return .petalo-cover {
+  transition:opacity .25s ease-out .055s,visibility 0s,scale .42s ease;
+}
+.petalo-deck .deck-open .petalo-cover {
+  visibility:hidden;opacity:0;scale:.96;pointer-events:none;
+  transition:opacity .19s ease-out,visibility 0s .19s,scale .36s ease;
+}
+.petalo-deck .deck-panel.folio-spread {
+  inset-inline:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:clamp(12px,2.4svh,36px) 0 clamp(14px,3.5svh,54px);
+}
+.petalo-deck .folio-heading {margin-bottom:clamp(10px,2.5svh,40px)}
+.petalo-deck .folio-heading h2 {font-size:min(6.94cqw,10.1svh)}
+.petalo-deck .folio-grid {height:100%;min-height:0}
+.petalo-deck .folio-card {font-size:min(2.65cqw,4svh); padding:min(1.75cqw,2.6svh)}
+.petalo-deck .folio-large {font-size:min(4cqw,6svh);padding:min(2.1cqw,3.2svh)}
+.petalo-deck .folio-actions {padding-top:clamp(10px,2.5svh,34px)}
+.petalo-deck .folio-heading::before {content:none}
+.petalo-deck .folio-card,.petalo-deck .petalo-cover button span {animation:none}
+.petalo-deck .folio-card img {min-width:0}
+.petalo-deck .deck-panel:is(#connect) {
+  padding:clamp(14px,3svh,36px) 0;display:flex;flex-direction:column;
+  justify-content:center;gap:2svh;overflow:auto;max-width:none;
+}
+.petalo-deck .cta h2 {
+  color:var(--cobalt);font:900 min(5.2vw,8svh)/1 Archivo,sans-serif;
+  letter-spacing:-.05em;margin-block:2svh;max-width:none;
+}
+.petalo-deck .deck-next {
+  margin-top:auto;align-self:flex-end;padding:.9em 1.4em;cursor:pointer;
+  color:var(--ink);background:var(--lime);font:600 clamp(16px,1.6vw,25px) 'Instrument Sans',sans-serif;border:none;
+}
+.petalo-deck .cta {border:0;padding:0;margin:auto 0}
+.petalo-deck .cta-bottom {margin-top:2svh}
+.petalo-deck .footer {padding-block:1.5svh}
+@media(max-width:760px) and (orientation:portrait) {
+  .petalo-deck .folio-grid,#more-work.deck-panel .folio-grid {
+    display:grid;grid-template-columns:100%;grid-template-rows:2.35fr 1fr 1fr;
+    gap:min(2.56vw,1.25svh);
+  }
+  .petalo-deck .folio-grid .folio-card,#more-work.deck-panel .folio-card {grid-area:auto;height:auto;font-size:min(6cqw,2.5svh);padding:1.32svh 4.3cqw}
+  :lang(pt) .petalo-deck .folio-card[data-case="network-monitoring"] {font-size:min(5.4cqw,2.5svh)}
+  .petalo-deck .folio-grid .folio-large,#more-work.deck-panel .folio-large {font-size:min(7.8cqw,3.3svh);padding:1.7svh 4.3cqw}
+  .petalo-deck .folio-heading h2 {font-size:min(11.35cqw,5.1svh)}
+  .petalo-deck .folio-actions {font-size:clamp(12px,1.75svh,17px);padding-top:1.8svh}
+  .petalo-deck .folio-actions button {padding:.85em .7em;font-size:min(5cqw,2.2svh)}
+  .petalo-deck .cta h2 {font-size:min(9vw,5svh)}
+  .petalo-deck .cta-top {display:block}
+  .petalo-deck .cta a.big-arrow {margin:0}
+}
+@media(orientation:landscape) and (max-height:560px) {
+  .petalo-deck .folio-grid,#more-work.deck-panel .folio-grid {display:grid;grid-template-columns:1.41fr 1fr;gap:8px}
+  .petalo-deck .folio-card {height:auto;grid-template-columns:1fr 46%;font-size:3.5svh}
+  .petalo-deck .folio-large {grid-template-columns:1fr auto;font-size:5svh}
+  .petalo-deck .folio-large img {padding:0}
+  .petalo-deck .folio-actions {display:flex;font-size:13px}
+  .petalo-deck .folio-actions button {min-width:0;padding:.5em 1em;font-size:14px}
+  .petalo-deck .folio-heading span {font-size:14px}
+  .petalo-deck .folio-heading h2 {font-size:8svh}
+}
+@media(prefers-reduced-motion:no-preference){
+  .petalo-deck .deck-built:not(.petalo-cover) {--direction:1;--ease:cubic-bezier(.2,.75,.15,1)}
+  .petalo-deck .deck-built:not(.deck-current) .folio-card {animation-play-state:paused}
+  .petalo-deck .deck-built > :not(.folio-grid) {animation:deck-rise .42s var(--ease) .04s both}
+  .petalo-deck .deck-built .folio-card {animation:deck-build .49s var(--ease) .045s both}
+  .petalo-deck .deck-built .folio-card:nth-child(2) {animation-delay:.095s}
+  .petalo-deck .deck-built .folio-card:nth-child(3) {animation-delay:.145s}
+  .petalo-deck .deck-built .folio-card img {animation:deck-art .48s var(--ease) .13s both}
+  .petalo-deck .deck-built .folio-actions {animation-delay:.18s}
+}
+@keyframes deck-rise {from{opacity:0;translate:0 calc(var(--direction)*18px)}}
+@keyframes deck-build {from{clip-path:inset(0 0 100% 0);translate:0 calc(var(--direction)*14px)}to{clip-path:inset(0)}}
+@keyframes deck-art {from{scale:.88;opacity:0;translate:0 12px}}
+@media(prefers-reduced-motion:reduce) {
+  .petalo-deck {--intro-length:0}
+  .petalo-deck .deck-panel {transition:none!important}
+}
+@media(max-height:640px) {
+  .petalo-deck .deck-panel:is(#connect) {gap:8px;padding-block:8px;justify-content:safe center}
+  .petalo-deck .cta h2 {font-size:min(8vw,4.9svh);margin:0}
+  .petalo-deck .cta-bottom {margin-top:8px}
+  .petalo-deck .cta a.big-arrow {width:45px;height:45px;font-size:30px}
+  .petalo-deck .cta .email {font-size:20px}
+  .petalo-deck .footer {padding-block:6px;gap:6px}
+  .petalo-deck .deck-next {padding:.7em 1em}
+}
+@media(max-height:560px) and (orientation:landscape) {
+  #more-work.deck-panel .folio-grid {grid-template-columns:1fr 1.41fr}
+  .petalo-deck .cta-top,.petalo-deck .cta-bottom {display:flex;flex-wrap:nowrap}
+  .petalo-deck .footer {flex-direction:row}
+  .petalo-deck .footer-links {gap:10px}
+  .petalo-deck .cta-bottom p {margin-bottom:0}
+  .petalo-deck .cta a.big-arrow {margin:0}
+}
