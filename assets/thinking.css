@@ -9,7 +9,7 @@
 .petalo-deck .thought.deck-panel:not(.petalo-cover) {
   --cream:#fff7e9;
   --type:11.65vw;
-  display:grid;grid-template-rows:12% 56% 1fr auto;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:12% 56% 1fr auto;
   padding-bottom:4.35svh;color:var(--cream);
   border-color:#fff7e96b;
 }
@@ -27,7 +27,8 @@
   display:grid;align-items:center;letter-spacing:-.03em;margin:0 0 0 -.045em;
   font:900 min(var(--type),18.65svh,182px)/1.01 Archivo,sans-serif;
 }
-.thought h2 > span > span {display:block;white-space:nowrap;overflow:clip;padding:.06em 0;margin:-.06em 0}
+.thought h2 > span > span {display:block;overflow:clip;padding:.06em 0;margin:-.06em 0}
+.thought h2 b,.thought p {overflow-wrap:anywhere}
 .thought h2 b {display:block;font-weight:inherit}
 .thought h2 > span > span:last-child {color:var(--lime)}
 .narrow-question {display:none}
@@ -53,6 +54,7 @@
   .wide-question {display:none}
   .narrow-question {display:block}
   .thought h2 {font-size:min(var(--type),9svh);line-height:min(18.95vw,8.8svh)}
+  .thought h2 > span > span {line-height:1.04;padding:.1em 0;margin:0 0 .12em}
   .thought p {font-size:clamp(15px,min(4.62vw,2.35svh),25px);line-height:1.44;padding:3.25svh 0 0}
   .thought-actions {font-size:clamp(14px,4.35vw,22px)}
   .thought-actions button:last-child {height:6.75svh;width:48.2%;padding:0 5%;font-size:clamp(15px,4.62vw,24px)}
