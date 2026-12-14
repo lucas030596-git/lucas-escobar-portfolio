@@ -815,7 +815,7 @@ async function mountReader(article,source){
   close.onclick=()=>dialog.close();
  }
  const ready=new Promise(resolve=>frame.onload=resolve);
- frame.src='assets/reader.html?v=1';
+ frame.src='assets/reader.html?v=2';
  try{
   const [blobs]=await Promise.all([PrivateMedia.readerScreens(source.media),ready]);
   if(!article.isConnected)return;

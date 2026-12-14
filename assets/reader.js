@@ -43,10 +43,30 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const easing='cubic-bezier(.55,0,.18,1)';
 const stops=Array.from({length:8},(_,i)=>Array.from({length:i>=3&&i<=6?3:1},(_,t)=>[i,t])).flat();
 const track=document.querySelector('#case');
-let pages=[],offsets=[],active=-1,root,frame=0,savedY=0;
+let pages=[],offsets=[],active=-1,root,savedY=0,views=[],passing;
 function build(){
  track.innerHTML=stops.map(([c,t])=>'<div class="stop"><div class="stage">'+render(c,t,'')+'</div></div>').join('');
  pages=[...track.querySelectorAll('.stop')];
+ // Prepare adjacent images once. A swipe never adds or removes a screenshot.
+ views=pages.map((page,i)=>{
+  page.inert=true;
+  const stage=page.firstElementChild;
+  const find=selector=>stage.querySelector(selector);
+  const photo=find('.device img');
+  if(photo){
+   for(const delta of [-1,1]){
+    const src=screens[i-3+delta];
+    if(!src)continue;
+    const img=new Image();
+    img.alt='';img.className='wipe';img.src=src;
+    img.style.transform='translateY('+delta*100+'%)';
+    photo.parentElement.append(img);
+   }
+   find('.tabs').style.setProperty('--position',stops[i][1]);
+  }
+  return {stage,photo,body:find('.story,.story-cover'),progress:find('.progress div'),tabs:find('.tabs')};
+ });
+ passing=null;
  active=-1;
  measure();
 }
@@ -57,21 +77,22 @@ function measure(){
 }
 function select(i){
  if(active===i)return;
+ if(active>=0){
+  pages[active].inert=true;
+  const old=views[active];
+  old.stage.style.removeProperty('--travel');
+  old.stage.style.removeProperty('--fade');
+  old.stage.style.removeProperty('--chapter-fade');
+  old.stage.style.removeProperty('--step');
+  old.tabs?.style.setProperty('--position',tab);
+ }
  active=i;
  [chapter,tab]=stops[i];
- root=pages[i].firstElementChild;
- pages.forEach((p,k)=>{
-  p.inert=k!==i;
-  if(k!==i){
-   p.querySelector('.wipe')?.remove();
-   p.querySelectorAll('.flow h1,.flow>p,.device img').forEach(el=>el.removeAttribute('style'));
-   p.querySelector('.tabs')?.style.setProperty('--position',stops[k][1]);
-  }
- });
+ root=views[i].stage;
+ pages[i].inert=false;
  document.title=brand+' · '+copy[lang].labels[9+chapter]+' · Lucas Escobar';
 }
 function paint(){
- frame=0;
  if(panel)return;
  const y=window.scrollY,h=window.innerHeight;
  let a=0;
@@ -81,63 +102,48 @@ function paint(){
  const blend=t*t*(3-2*t);
  select(blend<.5?a:b);
  const same=stops[a][0]===stops[b][0];
+ const devices=views[a].photo&&views[b].photo;
  const progress=(stops[a][0]+1+(stops[b][0]-stops[a][0])*blend)*12.5;
- const stage=root, incoming=active!==a;
+ const incoming=active!==a;
+ const stage=views[active];
  const distance=incoming?blend-1:blend;
- const drift=reduced.matches?0:-distance*Math.min(86,h*.12);
- const opacity=reduced.matches?1:Math.max(0,1-Math.abs(distance)*2.2);
  const shift=incoming?y-offsets[b]:t*h;
- stage.style.transform='translateY('+shift+'px)';
- stage.querySelector('.progress div').style.width=progress+'%';
- const body=stage.querySelector('.story, .story-cover');
- body.style.opacity=1;
- body.style.transform='none';
- const swap=!same&&!reduced.matches&&t>0&&t<1;
- const otherPage=swap?pages[incoming?a:b]:null;
- const prior=track.querySelector('.passing');
- if(prior&&prior!==otherPage)prior.classList.remove('passing');
+ stage.stage.style.transform='translate3d(0,'+shift+'px,0)';
+ stage.progress.style.width=progress+'%';
+ const moving=!reduced.matches&&t>0&&t<1;
+ const swap=moving&&!devices;
+ const other=swap?pages[incoming?a:b]:null;
+ if(passing!==other){
+  passing?.classList.remove('passing');
+  passing=other;
+  passing?.classList.add('passing');
+ }
  if(swap){
-  otherPage.classList.add('passing');
   for(const i of [a,b]){
-   const pane=pages[i].firstElementChild;
-   pane.style.transform='translateY('+(i===a?t*h:y-offsets[b])+'px)';
-   const content=pane.querySelector('.story,.story-cover');
+   const pane=views[i];
+   pane.stage.style.transform='translate3d(0,'+(i===a?t*h:y-offsets[b])+'px,0)';
    const amount=i===a?-blend:1-blend;
-   content.style.transform='translateY('+amount*104+'%)';
-   content.style.opacity=1-Math.abs(amount)*.48;
+   pane.body.style.transform='translate3d(0,'+amount*104+'%,0)';
+   pane.body.style.opacity=1-Math.abs(amount)*.48;
   }
+ }else{
+  stage.body.style.opacity=1;
+  stage.body.style.transform='none';
  }
- const photo=stage.querySelector('.screen img');
- if(!photo)return;
- for(const el of stage.querySelectorAll('.flow h1,.flow>p')){
-  el.style.transform='translateY('+(same?drift*.72:0)+'px)';
-  el.style.opacity=same?opacity:1;
- }
- const tabs=stage.querySelector('.tabs');
- const slide=same&&!reduced.matches&&t>0&&t<1;
- tabs.style.setProperty('--position',slide?stops[a][1]+blend:tab);
- let overlay=stage.querySelector('.wipe');
- if(!slide){
-  overlay?.remove();
-  photo.style.transform='none';
-  return;
- }
- // The two screenshots slide inside a stationary phone frame.
- if(!overlay){
-  overlay=document.createElement('img');
-  overlay.className='wipe';overlay.alt='';
-  photo.after(overlay);
- }
- const other=pages[incoming?a:b].querySelector('.screen img').src;
- if(overlay.src!==other)overlay.src=other;
- const offset=incoming?1-blend:-blend;
- photo.style.transform='translateY('+offset*100+'%)';
- overlay.style.transform='translateY('+(offset+(incoming?-1:1))*100+'%)';
+ if(!stage.photo)return;
+ // A single coordinate drives the image strip, copy and active tab, even
+ // when moving from the final screen of one chapter to the next chapter.
+ const phase=moving&&devices?distance:0;
+ stage.stage.style.setProperty('--travel',(-phase*100)+'%');
+ stage.stage.style.setProperty('--step',(-phase*64)+'px');
+ const fade=Math.max(0,1-Math.abs(phase)*2);
+ stage.stage.style.setProperty('--fade',fade);
+ stage.stage.style.setProperty('--chapter-fade',same?1:fade);
+ stage.tabs.style.setProperty('--position',same?tab+phase:tab);
 }
-function schedule(){
- if(!frame)frame=requestAnimationFrame(paint);
-}
-window.addEventListener('scroll',schedule,{passive:true});
+// Native scroll events already run before paint. Deferring again puts the
+// counter-translation a frame behind the browser's scroll position.
+window.addEventListener('scroll',paint,{passive:true});
 window.addEventListener('resize',measure);
 new ResizeObserver(measure).observe(track);
 document.fonts.ready.then(measure);
@@ -156,26 +162,27 @@ function jump(i,immediate=false){
  }
 }
 // Leave tall pages readable. At an edge, group wheel momentum into one stop.
-let lastWheel=-Infinity,lockedUntil=0,delta=0;
+let lastWheel=-Infinity,lastDirection=0,consumed=false,delta=0;
 window.addEventListener('wheel',event=>{
  if(panel||modal.open||event.ctrlKey||event.metaKey||event.shiftKey||
     !event.cancelable||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
  const now=performance.now(),dir=Math.sign(event.deltaY);
  const gap=now-lastWheel;
  lastWheel=now;
- if(gap>145||Math.sign(delta)!==dir)delta=0;
- if(now<lockedUntil){
-  event.preventDefault();
-  if(gap<110)lockedUntil=Math.max(lockedUntil,now+130);
-  return;
+ if(gap>125||lastDirection!==dir){
+  consumed=false;
+  delta=0;
  }
+ lastDirection=dir;
+ if(consumed){event.preventDefault();return}
  const start=offsets[active],end=start+pages[active].offsetHeight-innerHeight;
  const room=dir>0?end-scrollY:scrollY-start;
  const pixels=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?innerHeight:1);
  if(room>6){
   if(Math.abs(pixels)>=room){
    event.preventDefault();
-   window.scrollTo({top:dir>0?end:start,behavior:'instant'});
+   consumed=true;
+   window.scrollTo({top:dir>0?end:start,behavior:reduced.matches?'instant':'smooth'});
   }
   return;
  }
@@ -184,7 +191,7 @@ window.addEventListener('wheel',event=>{
  delta+=pixels;
  if(Math.abs(delta)<32)return;
  delta=0;
- lockedUntil=now+(reduced.matches?160:550);
+ consumed=true;
  jump(active+dir);
 },{passive:false});
 let gesture;

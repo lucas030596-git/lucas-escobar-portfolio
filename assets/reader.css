@@ -71,7 +71,9 @@ nav button{padding:12rem 13rem;min-height:47rem;font-size:19rem}
 .tabs button{flex:1;background:#e7ebd9;padding:0 13rem;font-size:19rem;height:50rem}
 .screen{grid-column:2;grid-row:1/6;display:grid;place-items:center;position:relative;background:var(--lilac);color:var(--ink);margin-top:-82rem;height:642rem}
 .screen .device{position:relative;display:block;overflow:hidden;width:272rem;border-radius:13rem;outline:2rem solid var(--ink);box-shadow:5rem 5rem 0 1rem var(--ink)}
-.device img{display:block;width:100%;aspect-ratio:390/844}
+.device img{display:block;width:100%;aspect-ratio:390/844;translate:0 var(--travel,0%)}
+.flow h1,.flow>p,.flow .extra{opacity:var(--fade,1);transform:translateY(var(--step,0px))}
+.story small,.tabs{opacity:var(--chapter-fade,1)}
 .device .wipe{position:absolute;inset:0}
 .screen span:not(.device){position:absolute;top:22rem;right:32rem;text-align:center;font-size:38rem}
 .tabs{position:relative;isolation:isolate;--space:6rem;gap:var(--space)}
@@ -107,7 +109,7 @@ body:has(dialog[open]){overflow:hidden}
  aside .moving:before{--stretch:0;transform-origin:left}
  dialog[open]::backdrop{animation:dim .35s ease-out}
  @keyframes dim{from{opacity:0}}
- .forward,.screen img,.screen span,.mark img,nav button,.tabs button{transition:translate .24s ease,rotate .35s ease,background-color .2s}
+ .forward,.screen span,.mark img,nav button,.tabs button{transition:translate .24s ease,rotate .35s ease,background-color .2s}
  .forward:active,.tabs button:active{translate:0 2px}
  @media(hover:hover){
   .forward:hover{translate:0 -3px;background:#cff23e;text-decoration:none}
@@ -118,6 +120,12 @@ body:has(dialog[open]){overflow:hidden}
   .tabs button:not([aria-current]):hover{background:#e2efac}
  }
 }
+@media(min-width:951px){
+ :root{font-size:min(1px,.06944445vw,max(.81px,.111111dvh))}
+ .summary>p{margin:22rem 0}
+ .summary .row{padding:15rem 0;min-height:86rem}
+ .summary>strong,.summary>button{margin-top:18rem}
+}
 @media(max-width:950px){
  :root{font-size:1px}
  body{font-size:16rem}
@@ -126,7 +134,7 @@ body:has(dialog[open]){overflow:hidden}
  header strong,aside,footer span,.about span{display:none}
  .mark img{width:40px;margin:0}
  .menu{margin:0 auto 0 20px}
- main{min-height:690px;padding:20px 0 18px}
+ main{min-height:0;padding:18px 0 16px}
  footer{grid-template-columns:40% 60%;min-height:79px}
  .forward{width:100%;font-size:16px;padding:13px 15px}
  footer .forward:only-child{grid-column:2}
@@ -167,6 +175,13 @@ body:has(dialog[open]){overflow:hidden}
  .extra{grid-area:6/2;align-self:center;color:var(--blue)}
  .demo{font-size:13px}
  dialog img{max-height:84dvh}
+}
+@media(max-width:950px) and (max-height:842px){
+ header{height:62px}
+ footer{min-height:65px}
+ main{padding:12px 0}
+ .summary>p{margin:16px 0 20px}
+ .summary .row{min-height:108px}
 }
 @media(max-width:370px){
  .stage{width:92%}
