@@ -313,16 +313,18 @@ window.Petalo = (() => {
       set('hello',1-between(.105,.182));
       set('message',between(.168,.253)*(1-between(.355,.445)));
       set('blue',between(.37,.49));
-      set('away',between(.734,.832));
+      const introEnd = .832;
+      set('away',between(.734,introEnd));
       // Scrub the first spread with the same eased progress as the mark.
-      firstSpread.classList.toggle('assembling', progress > .775 && !done);
-      if (progress > .775 && !done) {
+      const assembling = progress > introEnd && !done;
+      firstSpread.classList.toggle('assembling', assembling);
+      if (assembling) {
         firstSpread.style.setProperty('--heading', between(.877,.957));
         firstSpread.style.setProperty('--actions', between(.905,.975));
         cards.forEach((tile,index)=>{
-          const start = .79 + index*.031;
-          tile.style.setProperty('--panel',between(start,start+.103));
-          tile.style.setProperty('--art',between(start+.046,start+.123));
+          const start = introEnd + .018 + index*.02;
+          tile.style.setProperty('--panel',between(start,start+.071));
+          tile.style.setProperty('--art',between(start+.031,start+.085));
         });
       }
       skip.style.opacity = 1-between(.755,.824);

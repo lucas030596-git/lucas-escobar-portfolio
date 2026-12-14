@@ -138,6 +138,8 @@
   visibility:visible;opacity:1;pointer-events:auto;
   transition:opacity .27s ease-out .055s,visibility 0s;
 }
+/* Hide the spread immediately when scrolling back past its clipped state. */
+body:not(.petalo-docked) .petalo-deck #selected-work {transition:none}
 /* The first three panels grow from their own grid edges as Pétalo docks. */
 .petalo-deck #selected-work.assembling {
   visibility:visible;
