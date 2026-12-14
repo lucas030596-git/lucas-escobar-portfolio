@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="358" viewBox="0 0 570 358" fill="none" stroke="#302146" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+ <style>
+ @media (prefers-reduced-motion:no-preference) {
+  .handset,.badge,.star{transform-box:fill-box;transform-origin:center}
+  .handset{animation:deal .82s cubic-bezier(.2,.75,.18,1) backwards, drift 6s ease-in-out 1s infinite}
+  .left{--start:140px;--turn:12deg;--lift:-6px;animation-delay:.12s,1s}
+  .right{--start:-140px;--turn:-12deg;--lift:6px;animation-delay:.19s,1s}
+  .center{--start:0px;--turn:0deg;--lift:-4px;animation-duration:.64s,4.8s}
+  .badge{animation:pop .51s .65s cubic-bezier(.18,.9,.3,1.5) backwards, drift 4.8s 1s ease-in-out infinite;--lift:-4px}
+  .star{animation:shine 3.6s ease-in-out infinite}
+  .star:nth-last-child(2){animation-delay:-1.2s}
+  .star:last-child{animation-delay:-2.4s}
+  @keyframes deal{from{opacity:0;transform:translate(var(--start),30px) rotate(var(--turn)) scale(.84)}35%{opacity:1}}
+  @keyframes pop{from{transform:scale(0) rotate(-25deg)}}
+  @keyframes drift{50%{transform:translateY(var(--lift))}}
+  @keyframes shine{0%,65%,100%{transform:scale(.88)}82%{transform:scale(1.16) rotate(12deg)}}
+ }
+ </style>
+ <defs>
+  <pattern id="grid" width="71.25" height="71.6" patternUnits="userSpaceOnUse">
+   <path d="M0 72V0H72" stroke-width="2"/>
+  </pattern>
+  <g id="phone">
+   <rect x="9" y="10" width="145" height="259" rx="23" fill="#302146"/>
+   <rect width="145" height="259" rx="23" fill="#fff8ec"/>
+   <path d="M57 15h31M54 243h37" stroke-width="6"/>
+  </g>
+  <path id="spark" d="M0-19Q1-1 18 0Q1 1 0 19Q-1 1-18 0Q-1-1 0-19Z" fill="#def869" stroke-width="5"/>
+ </defs>
+ <rect width="570" height="358" fill="url(#grid)" opacity=".17" stroke="none"/>
+ <g class="handset left"><g transform="translate(47 58) rotate(-9 73 130)">
+  <use href="#phone"/>
+  <circle cx="72" cy="86" r="40" fill="#ff967b" stroke-width="5"/>
+  <circle cx="72" cy="76" r="13" fill="#fff8ec" stroke-width="5"/>
+  <path d="M48 108q4-33 24-16q20-17 24 16z" fill="#fff8ec" stroke-width="5"/>
+  <path d="M29 149h87M43 166h59" stroke-width="6"/>
+  <rect x="25" y="193" width="95" height="28" rx="14" fill="#def869" stroke-width="5"/>
+ </g>
+ </g><g class="handset right"><g transform="translate(371 58) rotate(9 73 130)">
+  <use href="#phone"/>
+  <rect x="23" y="48" width="99" height="91" rx="11" fill="#abc6ff" stroke-width="5"/>
+  <circle cx="92" cy="76" r="12" fill="#ffd378" stroke-width="5"/>
+  <path d="M24 116l31-32 29 28 14-14 23 22v8q0 11-10 11H34q-10 0-10-11z" fill="#def869" stroke-width="5"/>
+  <path d="M31 166h82M31 183h52" stroke-width="6"/>
+  <rect x="25" y="201" width="95" height="21" rx="10" fill="#f4bdd4" stroke-width="5"/>
+ </g>
+ </g><g class="handset center"><g transform="translate(202 24) scale(1.12)">
+  <use href="#phone"/>
+  <g stroke-width="5">
+   <rect x="20" y="42" width="105" height="36" rx="8" fill="#c8b6f3"/>
+   <rect x="20" y="90" width="105" height="36" rx="8" fill="#ffd378"/>
+   <rect x="20" y="138" width="105" height="36" rx="8" fill="#f4bdd4"/>
+   <path d="M37 60h42M37 108h30M37 156h36"/>
+   <path d="M92 59l6 6 12-13M92 107l6 6 12-13"/>
+   <circle cx="100" cy="156" r="7" fill="#fff8ec"/>
+   <rect x="27" y="193" width="91" height="30" rx="15" fill="#def869"/>
+   <path d="M60 208h24m-7-7 7 7-7 7"/>
+  </g>
+ </g>
+ </g><g class="badge">
+ <circle cx="357" cy="47" r="34" fill="#302146"/>
+ <circle cx="353" cy="42" r="34" fill="#def869"/>
+ <path d="M337 42l11 11 20-24"/>
+ </g>
+ <g class="star"><use href="#spark" x="51" y="43"/></g>
+ <g class="star"><use href="#spark" x="526" y="267"/></g>
+ <g class="star"><use href="#spark" x="374" y="317"/></g>
+</svg>

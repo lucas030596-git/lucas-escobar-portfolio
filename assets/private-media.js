@@ -22,7 +22,7 @@ window.PrivateMedia=(()=>{
  }
  async function open(key){
   if(catalog)return;
-  const entries=JSON.parse(decoder.decode(await read(key,'manifest.js','@index')));
+  const entries=JSON.parse(decoder.decode(await read(key,'manifest.js?v=reader-1','@index')));
   for(const file of Object.values(entries))if(!/^[a-f0-9]{24}\.js$/.test(file))throw Error('Invalid media index');
   sessionKey=key;
   catalog=entries;
@@ -102,5 +102,12 @@ window.PrivateMedia=(()=>{
    frame.src='assets/demo-shell.html';
   }
  }
- return {open,release,mount};
+ async function readerScreens(names){
+  if(!catalog||!names.every(name=>Object.hasOwn(catalog,name)))throw Error('Missing private screens');
+  return Promise.all(names.map(async name=>{
+   const data=await read(sessionKey,catalog[name],name);
+   return new Blob([data],{type:'image/png'});
+  }));
+ }
+ return {open,release,mount,readerScreens};
 })();
