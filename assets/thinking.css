@@ -6,7 +6,7 @@
 .thinking .brand img {visibility:hidden}
 .thinking .language-links a:not([aria-current]):not(:hover) {background:transparent;color:#fff7e9}
 .thinking :is(a,button):focus-visible {outline-color:#fff7e9}
-.petalo-deck .thought.deck-panel:not(.petalo-cover) {
+.petalo-deck .thought.deck-panel {
   --cream:#fff7e9;
   --type:11.65vw;
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:12% 56% 1fr auto;
@@ -44,7 +44,7 @@
 }
 .thought button:hover,#experience .history-cv:hover {text-decoration:underline}
 @media(orientation:portrait), (max-width:700px) and (min-height:540px) {
-  .petalo-deck .thought.deck-panel:not(.petalo-cover) {
+  .petalo-deck .thought.deck-panel {
     --type:14.3vw;grid-template-rows:12% 46% 1fr auto;padding-bottom:5.9svh;
   }
   .petalo-deck #rethink.thought {--type:11.48vw}
@@ -62,10 +62,10 @@
 }
 @media(max-height:650px) and (orientation:portrait) {
   .thought p {font-size:14px;line-height:1.3;padding-top:2svh}
-  .petalo-deck .thought.deck-panel:not(.petalo-cover) {grid-template-rows:12% 43% 1fr auto;padding-bottom:3svh}
+  .petalo-deck .thought.deck-panel {grid-template-rows:12% 43% 1fr auto;padding-bottom:3svh}
 }
 @media(max-height:560px) and (orientation:landscape) {
-  .petalo-deck .thought.deck-panel:not(.petalo-cover) {grid-template-rows:16% 46% 1fr auto;padding-bottom:2svh}
+  .petalo-deck .thought.deck-panel {grid-template-rows:16% 46% 1fr auto;padding-bottom:2svh}
   .thought h2 {font-size:15svh}
   .thought p {font-size:clamp(12px,3.55svh,18px);padding:1.2svh 18% 0 0;line-height:1.18}
   .thought-actions button:last-child {width:auto;font-size:14px}

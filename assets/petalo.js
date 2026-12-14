@@ -7,22 +7,19 @@ window.Petalo = (() => {
       hello: 'Hi, I’m<br>Lucas Escobar.', intro: 'I’m a product designer and a pretty curious person.',
       idea: 'I think design is a way to stay curious.',
       question: 'To ask questions, try things out and let the answers surprise me.',
-      cover: 'Here are a few questions I’ve tried to answer through design.',
-      skip: 'Skip intro', work: 'Explore projects', next: 'Next step'
+      skip: 'Skip intro', next: 'Next step'
     },
     es: {
       hello: 'Hola, soy<br>Lucas Escobar.', intro: 'Diseñador de producto y una persona bastante curiosa.',
       idea: 'Creo que diseñar es una forma de mantener viva la curiosidad.',
       question: 'De hacer preguntas, probar cosas y dejar que las respuestas me sorprendan.',
-      cover: 'Estas son algunas de las preguntas que he intentado responder a través del diseño.',
-      skip: 'Saltar intro', work: 'Explorar proyectos', next: 'Siguiente paso'
+      skip: 'Saltar intro', next: 'Siguiente paso'
     },
     pt: {
       hello: 'Oi, eu sou o<br>Lucas Escobar.', intro: 'Designer de produto e uma pessoa bem curiosa.',
       idea: 'Acho que o design é um jeito de manter a curiosidade viva.',
       question: 'De fazer perguntas, experimentar e me deixar surpreender pelas respostas.',
-      cover: 'Aqui estão algumas das perguntas que tentei responder por meio do design.',
-      skip: 'Pular intro', work: 'Explorar projetos', next: 'Próxima etapa'
+      skip: 'Pular intro', next: 'Próxima etapa'
     }
   };
   function html(lang) {
@@ -31,7 +28,7 @@ window.Petalo = (() => {
       <div class="petalo-stage">
         <div class="petalo-grid" aria-hidden="true"></div>
         <div class="petalo-card">
-          <div class="petalo-hello"><p>${c.hello}</p><p>${c.intro}</p></div>
+          <div class="petalo-hello"><h1>${c.hello}</h1><p>${c.intro}</p></div>
           <div class="petalo-idea"><p>${c.idea}</p><p>${c.question}</p></div>
           <svg class="petalo-mark" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
             <path d="M4 6Q36 6 36 38V80H78Q114 80 114 116H44Q4 116 4 76Z"/>
@@ -39,13 +36,6 @@ window.Petalo = (() => {
           </svg>
         </div>
         <button class="petalo-next" aria-label="${c.next}"><span aria-hidden="true">SCROLL<br><b>SCROLL</b><br>SCROLL</span><span aria-hidden="true">↓</span></button>
-        <div class="petalo-cover">
-          <h1 tabindex="-1">Lucas<br>Escobar</h1>
-          <img src="assets/lucas.webp" alt="" width="284" height="284" fetchpriority="high">
-          <p class="petalo-questions">${c.cover}</p>
-          <button data-section="selected-work">${c.work}<span aria-hidden="true">↘</span></button>
-          <a href="mailto:hello@lucasescobar.me">hello@lucasescobar.me<span aria-hidden="true">↗</span></a>
-        </div>
       </div>
     </section>`;
   }
@@ -62,6 +52,7 @@ window.Petalo = (() => {
   }
   function mount(lang, startY = 0) {
     const previous = dispose?.();
+    dispose = null;
     restorePanel = null;
     const scene = document.querySelector('.petalo');
     document.body.classList.toggle('petalo-home', !!scene);
@@ -70,14 +61,15 @@ window.Petalo = (() => {
     const {signal} = controller;
     const stage = scene.querySelector('.petalo-stage');
     const mark = scene.querySelector('.petalo-mark');
-    const cover = scene.querySelector('.petalo-cover');
     const next = scene.querySelector('.petalo-next');
     const brand = document.querySelector('.brand');
     const skip = document.querySelector('.petalo-skip');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const folio = document.querySelector('main > .folio');
-    const panels = [cover];
-    const introStops = [.31,.735,1];
+    const panels = [];
+    const firstSpread = folio.querySelector('#selected-work');
+    const cards = [...firstSpread.querySelectorAll('.folio-card')];
+    const introStops = [.31,.70,1];
     // The panels share a fixed stage. Place real snap targets on the scroll track.
     const stops = [];
     function placeStops(){
@@ -181,7 +173,7 @@ window.Petalo = (() => {
       }
       restorePanel = id => {
         const index=panels.findIndex(panel=>panel.id===id);
-        if(index<1)return;
+        if(index<0)return;
         // A restored spread must be at its final geometry before measuring the artwork.
         visit(index);
         const panel=panels[index];
@@ -197,7 +189,7 @@ window.Petalo = (() => {
           return;
         }
         const index = panels.findIndex(panel=>panel.id===button.dataset.section);
-        if (index>0) visit(index);
+        if (index>=0) visit(index);
       },{signal});
       window.addEventListener('keydown',event=>{
         if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey ||
@@ -217,20 +209,12 @@ window.Petalo = (() => {
       }
     },{signal});
     function syncPanels(done) {
-      if (!folio) {
-        cover.inert = !done;
-        return;
-      }
       const position = (scrollY-distance)/stride;
       // A small dead band absorbs finger jitter at a scene boundary.
       const anchor = restoring ? previous : active;
       const hold = anchor >= 0 && Math.abs(position-anchor) < .56;
       const index = done ? (hold ? anchor : Math.max(0,Math.min(panels.length-1,Math.round(position)))) : -1;
       if (index===active) return;
-      // Only fade the cover on the way back from projects. On the way
-      // in, its opacity is driven continuously by the intro progress.
-      stage.classList.toggle('deck-return',index===0 && active>0);
-      stage.classList.toggle('deck-open',index>0);
       document.body.classList.toggle('thinking',!!panels[index]?.classList.contains('thought'));
       panels.forEach((panel,i)=>{
         // A fling can leave a panel before its opacity delay expires.
@@ -317,12 +301,11 @@ window.Petalo = (() => {
         const x = clamp((progress-a)/(b-a));
         return x*x*(3-2*x);
       };
-      const dock = between(.746,.975);
+      const dock = between(.74,.908);
       const done = progress >= .975;
-      const reading = !folio && done && scrollY > distance + 8;
+
       document.body.classList.toggle('petalo-docked', done);
       document.body.classList.toggle('intro-ending', progress >= .75);
-      document.body.classList.toggle('petalo-reading', reading);
       syncPanels(done);
       next.disabled = done;
       const set = (key,value) => stage.style.setProperty('--'+key,value);
@@ -330,11 +313,21 @@ window.Petalo = (() => {
       set('hello',1-between(.105,.182));
       set('message',between(.168,.253)*(1-between(.355,.445)));
       set('blue',between(.37,.49));
-      set('away',between(.734,.875));
-      set('cover',between(.876,.987));
-      skip.style.opacity = 1-between(.78,.89);
-      skip.inert = progress >= .89;
-      const lift = between(.746,.944);
+      set('away',between(.734,.832));
+      // Scrub the first spread with the same eased progress as the mark.
+      firstSpread.classList.toggle('assembling', progress > .775 && !done);
+      if (progress > .775 && !done) {
+        firstSpread.style.setProperty('--heading', between(.877,.957));
+        firstSpread.style.setProperty('--actions', between(.905,.975));
+        cards.forEach((tile,index)=>{
+          const start = .79 + index*.031;
+          tile.style.setProperty('--panel',between(start,start+.103));
+          tile.style.setProperty('--art',between(start+.046,start+.123));
+        });
+      }
+      skip.style.opacity = 1-between(.755,.824);
+      skip.inert = progress >= .824;
+      const lift = between(.74,.888);
       mark.style.transform = `translate(${dx*dock}px,${dy*lift}px) scale(${1-(1-scale)*lift})`;
       const rise = between(.426,.535);
       stem.style.opacity = rise;
@@ -367,8 +360,6 @@ window.Petalo = (() => {
       // Catch up during a fast fling before the sticky panel leaves the viewport.
       const lag = 78 / (1 + Math.abs(delta)*6);
       progress = settle ? target : progress + delta*(1-Math.exp(-dt/lag));
-      if (progress === 1 && target === 1 && document.body.classList.contains('petalo-reading')
-          && scrollY > distance + 8) return;
       paint();
       if (!settle) schedule();
       else lastTime = undefined;
@@ -381,7 +372,7 @@ window.Petalo = (() => {
       if (instant) {
         progress = to;
         paint();
-        cover.querySelector('h1').focus({preventScroll:true});
+        firstSpread.focus({preventScroll:true});
       }
     }
     let cancelReturn;
@@ -391,7 +382,7 @@ window.Petalo = (() => {
         window.scrollTo({top:0,behavior:'instant'});
         progress = targetProgress();
         paint();
-        (reduce.matches ? cover.querySelector('h1') : skip).focus({preventScroll:true});
+        (reduce.matches ? firstSpread : skip).focus({preventScroll:true});
       };
       if (reduce.matches) return focusStart();
       const overlay = document.createElement('div');
@@ -454,7 +445,7 @@ window.Petalo = (() => {
       controller.abort();
       observer.disconnect();
       cancelAnimationFrame(frame);
-      document.body.classList.remove('petalo-docked','petalo-reading','thinking','intro-ending');
+      document.body.classList.remove('petalo-docked','thinking','intro-ending');
       return active;
     };
   }

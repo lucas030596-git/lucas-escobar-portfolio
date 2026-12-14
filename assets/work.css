@@ -81,7 +81,6 @@
 /* Scroll-linked timelines leave the document and keyboard focus in native order. */
 @supports (animation-timeline:view()) {
   @media(prefers-reduced-motion:no-preference) {
-    .petalo-cover button span {animation:point-down linear both;animation-timeline:view();animation-range:cover 20% cover 65%}
     .folio-heading {position:relative;isolation:isolate}
     .folio-heading::before {
       content:'';position:absolute;inset:0;z-index:-1;background:var(--lime);transform-origin:left;
@@ -91,7 +90,6 @@
     .folio-card:focus-visible {animation:none}
   }
 }
-@keyframes point-down {to{transform:rotate(45deg)}}
 @keyframes lime-rule {
   from {transform:scale(1,1)}
   58% {transform:scale(1,.06);transform-origin:bottom}
@@ -113,7 +111,7 @@
     scroll-snap-type:y mandatory;
     scroll-padding-top:0;
   }
-  .petalo-deck {--intro-length:144;--panel-length:52}
+  .petalo-deck {--intro-length:152;--panel-length:52}
   .petalo-stop {
     display:block;position:absolute;left:0;width:100%;height:1px;
     pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always;
@@ -130,23 +128,37 @@
 .petalo-deck .petalo-stage {height:100dvh;overflow:clip}
 .petalo-deck .folio {position:absolute;inset:0 var(--edge);margin:0;pointer-events:none}
 .petalo-deck .folio > .public-project-note {display:none}
-.petalo-deck .deck-panel:not(.petalo-cover) {
+.petalo-deck .deck-panel {
   position:absolute;inset:var(--bar) var(--edge) 0;
   border-top:1px solid var(--line);outline:none;
   visibility:hidden;opacity:0;pointer-events:none;
   transition:opacity .19s ease-out,visibility 0s .19s;
 }
-.petalo-deck .deck-panel.deck-current:not(.petalo-cover) {
+.petalo-deck .deck-panel.deck-current {
   visibility:visible;opacity:1;pointer-events:auto;
   transition:opacity .27s ease-out .055s,visibility 0s;
 }
-.petalo-deck .deck-return .petalo-cover {
-  transition:opacity .25s ease-out .055s,visibility 0s,scale .42s ease;
+/* The first three panels grow from their own grid edges as Pétalo docks. */
+.petalo-deck #selected-work.assembling {
+  visibility:visible;
+  opacity:1;
+  transition:none;
+  border-color:rgb(32 35 30 / calc(.22 * var(--heading)));
 }
-.petalo-deck .deck-open .petalo-cover {
-  visibility:hidden;opacity:0;scale:.96;pointer-events:none;
-  transition:opacity .19s ease-out,visibility 0s .19s,scale .36s ease;
+#selected-work.assembling .folio-heading {
+  opacity:var(--heading);
+  translate:0 calc(18px * (1 - var(--heading)));
 }
+#selected-work.assembling .folio-card {
+  clip-path:inset(0 0 calc(100% * (1 - var(--panel))) 0);
+}
+#selected-work.assembling .folio-card img {
+  opacity:var(--art);
+  scale:calc(.82 + .18 * var(--art));
+  translate:0 calc(20px * (1 - var(--art)));
+}
+#selected-work.assembling .folio-card span {opacity:var(--art)}
+#selected-work.assembling .folio-actions {opacity:var(--actions)}
 .petalo-deck .deck-panel.folio-spread {
   inset-inline:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
   padding:clamp(12px,2.4svh,36px) 0 clamp(14px,3.5svh,54px);
@@ -158,7 +170,7 @@
 .petalo-deck .folio-large {font-size:min(4cqw,6svh);padding:min(2.1cqw,3.2svh)}
 .petalo-deck .folio-actions {padding-top:clamp(10px,2.5svh,34px)}
 .petalo-deck .folio-heading::before {content:none}
-.petalo-deck .folio-card,.petalo-deck .petalo-cover button span {animation:none}
+.petalo-deck .folio-card {animation:none}
 .petalo-deck .folio-card img {min-width:0}
 .petalo-deck .deck-panel:is(#connect) {
   padding:clamp(14px,3svh,36px) 0;display:flex;flex-direction:column;
@@ -201,7 +213,7 @@
   .petalo-deck .folio-heading h2 {font-size:8svh}
 }
 @media(prefers-reduced-motion:no-preference){
-  .petalo-deck .deck-built:not(.petalo-cover) {--direction:1;--ease:cubic-bezier(.2,.75,.15,1)}
+  .petalo-deck .deck-built {--direction:1;--ease:cubic-bezier(.2,.75,.15,1)}
   .petalo-deck .deck-built:not(.deck-current) .folio-card {animation-play-state:paused}
   .petalo-deck .deck-built > :not(.folio-grid) {animation:deck-rise .42s var(--ease) .04s both}
   .petalo-deck .deck-built .folio-card {animation:deck-build .49s var(--ease) .045s both}
