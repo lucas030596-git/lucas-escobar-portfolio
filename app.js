@@ -559,7 +559,8 @@ function localizeCase(c, locale) {
 }
 function renderCase(source,slug){
  if(source.layout==='reader-v1'){
-  return '<article class="private-reader"><a hidden href="#/projects"></a><iframe title="'+esc(workLabels[language][Number(publicProjects[slug].number)])+'"></iframe><dialog><button type="button"></button></dialog></article>';
+  const title=source.reader?source.copy[language].labels[0]:workLabels[language][Number(publicProjects[slug].number)];
+  return '<article class="private-reader"><a hidden href="#/projects"></a><iframe title="'+esc(title)+'"></iframe><dialog><button type="button"></button></dialog></article>';
  }
  const {content:c,locale}=localizeCase(source,language);const label=text=>locale==='en'?text:t(text);const meta=[['Role',c.responsibilities],['Product',c.product],['Platform',c.platforms],...(c.period?[['Timeline',c.period]]:[]),...(c.status?[['Status',c.status]]:[])];return `${language===locale?'':`<div class="wrap"><p class="form-note">${t('Full case study in English.')}</p></div>`}<article class="wrap" lang="${languages[locale]}"><a class="back" href="#/projects">← ${backLabel()}</a><header class="case-head animate"><p class="eyebrow">${esc(c.eyebrow||(workLabels[language][Number(publicProjects[slug].number)]))}</p><h1>${esc(c.title)}</h1></header><div class="case-summary"><div class="lead">${c.intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div><dl class="case-meta">${meta.map(([k,v])=>`<div><dt>${esc(label(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>${slug==='mobile-onboarding'?`<nav class="case-overview" aria-label="${label("Case study sections")}"><a href="#section-0" data-section="section-0">${esc(label("The problem"))} ↓</a><a href="#section-3" data-section="section-3">${esc(label("Returning users"))} ↓</a><a href="#section-4" data-section="section-4">${esc(label("No games nearby"))} ↓</a><a href="#section-7" data-section="section-7">${esc(label("Outcomes & validation"))} ↓</a></nav>`:''}${c.overview?`<nav class="case-overview" aria-label="${label("Case study sections")}">${c.overview.map(([label,i])=>`<a href="#section-${i}" data-section="section-${i}">${esc(label)} ↓</a>`).join('')}</nav>`:''}${c.sections.map((s,i)=>`<section class="case-row" id="section-${i}"><p class="case-label">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</p><div class="case-copy">${s.heading?`<h2>${esc(s.heading)}</h2>`:''}${s.html||''}${s.stats?`<div class="metrics">${s.stats.map(([n,t])=>`<div class="metric"><strong>${esc(n)}</strong><p>${esc(t)}</p></div>`).join('')}</div>`:''}${s.steps?`<div class="steps">${s.steps.map(([h,t])=>`<div class="step"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>`:''}</div>${s.gallery?(slug==='post-game-feedback'&&i===1?caseEvidence(s.gallery,label('View current flow screenshots')):caseGallery(s.gallery)):''}${s.evidence?caseEvidence(s.evidence,s.evidenceTitle||label('Explore supporting material')):''}${s.phones?phones(s.phones):''}${s.image?`<figure class="case-media">${zoomImage(s.image,s.imageAlt||s.label+' — Product interface')}<figcaption>${esc(s.caption||s.label+' · Product design')}</figcaption></figure>`:''}${s.video?`<div class="video video-placeholder"><p>${t("Video hosted by YouTube. Loading it connects your browser to YouTube.")}</p><button type="button" class="button" data-youtube="${esc(s.video)}">${t("Load YouTube video")}</button></div>`:''}${s.note?`<p class="case-note">${esc(s.note)}</p>`:''}${slug==='mobile-onboarding'&&i===2?`<section class="case-demo" aria-labelledby="case-walkthrough-title"><div class="case-demo-heading"><h3 id="case-walkthrough-title">${esc(label("The first-time journey, in motion."))}</h3><p>${esc(label("An animated walkthrough of sign-up and initial setup."))}</p></div><iframe class="case-walkthrough-frame" title="${esc(label("Onboarding animated walkthrough"))}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="case-demo-note">${esc(label("40-second walkthrough · Press play to explore the first-time experience."))}</p></section>`:''}</section>`).join('')}<nav class="case-next" aria-label="${label("Project navigation")}"><a href="#/projects">← ${backLabel()}</a><a href="${slug==='mobile-onboarding'?'#/plan-selection':'#/mobile-onboarding'}">${workLabels[language][slug==='mobile-onboarding'?3:1]} ↗</a></nav></article>${footer()}`;}
 
@@ -815,14 +816,14 @@ async function mountReader(article,source){
   close.onclick=()=>dialog.close();
  }
  const ready=new Promise(resolve=>frame.onload=resolve);
- frame.src='assets/reader.html?v=3';
+ frame.src='assets/reader.html?v=4';
  try{
   const [blobs]=await Promise.all([PrivateMedia.readerScreens(source.media),ready]);
   if(!article.isConnected)return;
   const win=frame.contentWindow;
   win.startReader({
    copy:source.copy,brand:source.brand,screens:blobs.map(blob=>win.URL.createObjectURL(blob)),
-   locale:language,play,
+   locale:language,play,reader:source.reader,
    leave(){article.querySelector('a').click()},
    setLanguage(code){
     language=code;

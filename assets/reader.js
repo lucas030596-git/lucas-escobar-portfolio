@@ -1,13 +1,27 @@
 'use strict';
-window.startReader=function({copy,brand,screens,locale,play,leave,setLanguage}){
+window.startReader=function({copy,brand,screens,locale,play,leave,setLanguage,reader}){
  document.documentElement.lang=locale;
 const modal=document.querySelector('dialog');
 const num=i=>String(i+1).padStart(2,'0');
 
 let lang=locale, chapter=0, tab=0, panel='';
 const action=(key,text,cls='',active=false)=>`<button class="${cls}" data-go="${key}" ${active?'aria-current="true"':''}>${text}</button>`;
-const walkthrough=!!copy[lang].steps;
-const count=copy[lang].labels.length-9;
+// Existing encrypted records predate the optional reader configuration.
+const walkthrough=reader?reader.mode==='guided':!!copy[lang].steps;
+const config=reader??(walkthrough
+ ?{art:'bulk-workflows',number:'04',platform:'B2B'}
+ :{art:'mobile-onboarding',motion:'reader-motion',platform:'iOS + ANDROID',
+   groups:[3,3,3,3],matrix:6,demo:3});
+const compare=config.mode==='compare';
+if(compare)document.documentElement.classList.add('compare');
+const groups=compare?[]:walkthrough?[6]:config.groups;
+const lengths=compare?[1,1,1,1,7,1,1,1]:[1,1,1,...groups,...(walkthrough?[1,1]:[1])];
+const count=lengths.length;
+const offsetsByGroup=groups.map((_,i)=>groups.slice(0,i).reduce((sum,n)=>sum+n,0));
+const still='work/'+config.art+'.svg';
+const picture=config.motion
+ ?`<source media="(prefers-reduced-motion: reduce)" srcset="${still}"><img src="work/${config.motion}.svg" alt="01">`
+ :`<img src="${still}" alt="">`;
 const total=String(count).padStart(2,'0');
 const percent=100/count;
 if(walkthrough)document.documentElement.classList.add('guided');
@@ -16,7 +30,7 @@ function gallery(d,i){
  const [name,caption]=d.images[i];
  const tabs=d.images.map(([label],j)=>action('image'+j,label,'',i===j)).join('');
  return `<section class="panel gallery"><h1>${name}</h1><div class="choices">${tabs}</div>
- <button class="preview crop${i}" data-go="zoom"><img src="${screens[[0,0,0,2,1][i]]}" alt="${caption}"><b>↗ ${d.labels[4]}</b></button><p>${caption}</p></section>`;
+ <button class="preview crop${i}" data-go="zoom"><img src="${screens[(config.gallery??[0,0,0,2,1])[i]]}" alt="${caption}"><b>↗ ${d.labels[4]}</b></button><p>${caption}</p></section>`;
 }
 function guidedPage(d,c,t){
  const u=d.ui;
@@ -52,38 +66,98 @@ function guidedPage(d,c,t){
  ${content}<div class="controls">${control}</div></div>${done?'':open([0,1,2,3,3][t])}</div>`;
 }
 
+// A comparison has two parallel paths through the same six stops.
+let branch=0;
+function comparePage(d,c,t){
+ const {challenge:a,ideas:b,choice:q,labels:l,ui:u,stages}=d;
+ const link=(k,title)=>action(k,title+' ↗','route');
+ const pair=(left,right)=>'<div class="routes">'+left+right+'</div>';
+ const tile=(k,label,title,subtitle='')=>action(k,`<span>${label}</span><strong>${title}</strong>${subtitle}<i>↗</i>`,'tile');
+ const intro=v=>`<h1>${v[0]}</h1><p>${v[1]}</p>`;
+ if(c===1)return intro(a)+`<div class="callout">${a[2]}</div><p>${a[3]}</p>`+link('find0',u[10]);
+ if(c===2)return intro(b)+pair(tile('ref0',b[2],b[3]),tile('find0',b[4],b[5]))+link('archive',b[6]);
+ if(c===4&&!t)return intro(q)+pair(tile('path01',q[2],q[3],q[4]),tile('path11',q[5],q[6],q[7]))+`<p class="note">${q[8]}</p>`;
+ if(c!==4){
+  const v=({3:d.architecture,5:d.uncertain,6:d.recovery,7:d.end})[c];
+  const links=({3:link(4,l[8])+link('archive',u[1]),5:link('path02',q[3])+link('path12',q[6]),
+   6:link('path05',stages[4]+' · '+q[3])+link('path15',q[6]),7:link('archive',u[1])+link(4,l[8])})[c];
+  return `<h1>${v[0]}</h1><div class="decisions">${rows(v.slice(1))}</div>${links}`;
+ }
+ const [title,desc,tip]=d.examples[branch*6+t-1];
+ const name=q[3+branch*3],src=screens[4+branch*2+Number(t>1)];
+ const switches=[0,1].map(i=>action('path'+i+t,'P'+i*2+' '+q[3+i*3],'',i===branch)).join('');
+ const tabs=stages.map((v,i)=>action('t'+(i+1),v,'',t===i+1)).join('');
+ const alt=name+' · '+stages[t-1]+' · '+title;
+ const img=`<img src="${src}" alt="${alt}">`;
+ let art=img;
+ if(t>1&&t<6){
+  const crop=([w,h,width,x,y])=>`<span class="cut" style="aspect-ratio:${w}/${h};--size:${100*width/w}%;--x:${100*x/w}%;--y:${100*y/h}%">${img}</span>`;
+  const [wide,narrow]=config.crops[branch*4+t-2];
+  const v=d.timeline;
+  const timeline=['09:41','09:45','10:00','…'].map((time,i)=>`<span><b>${time}</b>${v[i?i+1:branch]}</span>`).join('');
+  art=`<span class="wide">${wide.map(crop).join('')}</span><span class="narrow">${narrow.length?narrow.map(crop).join(''):timeline}</span>`;
+ }
+ return `<div class="switch">${switches}${action(4,'← '+u[6])}</div><div class="steps">${tabs}</div>
+ <div class="comparison"><div><h1>${title}</h1><p>${desc}</p>${tip?'<p>'+tip+'</p>':''}</div>
+ <button class="preview" data-go="zoom"><span class="canvas">${art}</span><span>${l[4]} ↗ <em>${u[5]}</em></span></button></div>`;
+}
+function comparePanel(d,key){
+ const {ui:u,labels:l,refs,choice:q}=d;
+ const i=Number(key.at(-1));
+ if(key==='archive'){
+  const items=refs.map(([name],j)=>action('ref'+j,name)).join('');
+  const paths=[0,1].map(j=>action('path'+j+'1',u[6]+' · '+q[3+j*3])+action('path'+j+'6',u[8]+' · '+q[3+j*3])).join('');
+  return `<section class="panel"><h1>${u[1]}</h1><nav>${items}${action('find0',u[3])}${paths}</nav></section>`;
+ }
+ if(key.startsWith('ref')){
+  const [name,label,desc,decision]=refs[i];
+  return `<section class="panel"><h1>${name}</h1><div class="reference"><button class="preview" data-go="zoom"><img src="${screens[i]}" alt="${name} · ${desc}">${l[4]} ↗</button>
+   <div><small>${label}</small><p>${desc}</p><p>${decision}</p>${action('find0',u[10]+' ↗','route')}</div></div></section>`;
+ }
+ const list=d.findings.slice(i*9,i*9+9);
+ return `<section class="panel"><h1>${u[3]} ${i+1} / 4</h1>${list.map((v,j)=>j%3?'':`<div class="row"><strong>${v}</strong><div><p>${list[j+1]}</p><p>${list[j+2]}</p></div></div>`).join('')}</section>`;
+}
 function render(chapter,tab,panel){
- const d=copy[lang],l=d.labels, titles=l.slice(9), idx=(chapter-3)*3+tab, flow=d.flows?.[idx];
+ const d=copy[lang],l=d.labels,titles=l.slice(9);
+ const start=offsetsByGroup[chapter-3],idx=start+tab;
+ const flow=!walkthrough&&start!==undefined&&d.flows[idx];
  const link=`<a href="#projects">← ${l[2]}</a>`;
  const menu=titles.map((title,i)=>action(i,num(i)+'　'+title,'',chapter===i)).join('');
  const head=`<header>${action(0,'<img src="petalo.svg" alt="01">','mark')}<strong>${brand}　/　${l[0]}</strong>${action('index',l[1]+' ☰','menu')}<div class="languages">${['en','es','pt'].map(x=>action(x,x.toUpperCase(),'',lang===x)).join('')}</div></header>
  <div class="progress"><div style="width:${(chapter+1)*percent}%"></div></div>`;
- const counter=walkthrough&&!chapter?'04':num(chapter)+' / '+total;
- const platform=walkthrough?'B2B':'iOS + ANDROID';
+ const counter=config.number&&!chapter?config.number:num(chapter)+' / '+total;
+ const platform=compare?d.ui[0]:config.platform;
  const kicker=`<small>${counter}　 ${chapter?titles[chapter].toUpperCase():brand.toUpperCase()+'　·　'+platform}</small>`;
  let html='', [title,role,date,intro,scope]=d.cover;
  if(panel==='index')html=`<section class="panel"><h1>${l[1]}</h1><nav>${menu}</nav></section>`;
  else if(panel.startsWith('image'))html=gallery(d,Number(panel.slice(5)));
  else if(panel==='matrix')html=`<section class="panel"><h1>${d.matrix[0]}</h1>${rows(d.matrix.slice(1))}</section>`;
- else if(!chapter)html=`<div class="story-cover"><section class="cover"><div>${kicker}<h1>${title}</h1></div><picture>${walkthrough?'<img src="work/bulk-workflows.svg" alt="">':'<source media="(prefers-reduced-motion: reduce)" srcset="work/mobile-onboarding.svg"><img src="work/reader-motion.svg" alt="01">'}</picture></section>
+ else if(compare&&panel)html=comparePanel(d,panel);
+ else if(!chapter)html=`<div class="story-cover"><section class="cover"><div>${kicker}<h1>${title}</h1></div><picture>${picture}</picture></section>
  <section class="about"><div><strong>${role}</strong><b>${date}</b><span>${scope}</span></div><p>${intro}</p></section></div>`;
  else {
  const a=d.challenge, b=chapter===2?d.ideas:d.end;
  let body='';
- if(walkthrough)body=guidedPage(d,chapter,tab);
+ if(compare)body=comparePage(d,chapter,tab);
+ else if(walkthrough)body=guidedPage(d,chapter,tab);
  else if(chapter===1)body=`<div class="blue"><h1>${a[0]}</h1><strong>${a[1]}</strong></div><div class="cols"><p>${a[2]}</p><p>${a[3]}</p></div>`;
  else if(flow){
- const tabs=d.flows.slice(idx-tab,idx-tab+3).map((item,i)=>action('t'+i,item[2],'',tab===i)).join('');
- const extra=chapter===6?action('matrix',l[5]+' ↗'):chapter===3?'<button data-go="demo">Demo · 40 s ↗</button>':'';
+ const tabs=d.flows.slice(start,start+lengths[chapter]).map((item,i)=>action('t'+i,item[2],'',tab===i)).join('');
+ const extra=chapter===config.matrix?action('matrix',l[5]+' ↗'):chapter===config.demo?'<button data-go="demo">Demo · 40 s ↗</button>':'';
  body=`<div class="flow"><h1>${flow[0]}</h1><p>${flow[1]}</p><div class="tabs">${tabs}</div>
  <button class="screen" data-go="zoom"><span class="device"><img src="${screens[idx]}" alt="${flow[2]} · ${flow[0]}"></span><span>↗<em>${l[4]}</em></span></button>
  <p class="caption">${flow[3]}</p><div class="extra">${extra}</div></div>`;
  }else body=`<div class="summary"><h1>${b[0]}</h1><p>${b[1]}</p>${rows(b.slice(2,8))}${chapter===2?action(3,l[8]+' ↓'):'<strong>'+b[8]+'</strong>'}</div>`;
  html=`<aside><nav>${menu}</nav>${link}</aside><section class="story">${kicker}${body}</section>`;
  }
- const next=walkthrough&&chapter===3&&tab<5?"s"+(tab+1):flow&&tab<2?'t'+(tab+1):chapter+1;
- const footer=panel?action('back','← '+(panel==='matrix'?titles[6]:l[6]),'forward'):
- (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
+ const next=tab+1<lengths[chapter]?(walkthrough?'s':'t')+(tab+1):chapter+1;
+ let footer=panel?action('back','← '+(panel==='matrix'?titles[config.matrix]:l[6]),'forward'):
+ (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?compare?(tab?d.stages[tab]:d.choice[3+3*branch]+' · P'+branch*2):walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
+ if(compare&&/^(ref|find)/.test(panel)){
+  const i=Number(panel.at(-1)),prefix=panel.slice(0,-1);
+  footer=action('back','← '+l[6])+'<div>'+(i?action(prefix+(i-1),'← '+l[3]):'')+'</div>'+
+   (i<3?action(prefix+(i+1),d.ui[2]+' →','forward'):action('archive',d.ui[1]+' ↗','forward'));
+ }
  return head+`<main tabindex="-1" class="${panel?'overlay':chapter?'inside':'opening'}">${html}</main><footer>${footer}</footer>`;
 }
 function rows(a){
@@ -91,7 +165,7 @@ function rows(a){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const easing='cubic-bezier(.55,0,.18,1)';
-const stops=Array.from({length:count},(_,i)=>Array.from({length:walkthrough?(i===3?6:1):i>=3&&i<=6?3:1},(_,t)=>[i,t])).flat();
+const stops=lengths.flatMap((length,i)=>Array.from({length},(_,t)=>[i,t]));
 const track=document.querySelector('#case');
 let pages=[],offsets=[],active=-1,root,savedY=0,views=[],passing;
 function build(){
@@ -112,7 +186,9 @@ function build(){
     img.style.transform='translateY('+delta*100+'%)';
     photo.parentElement.append(img);
    }
-   find('.tabs').style.setProperty('--position',stops[i][1]);
+   const tabs=find('.tabs');
+   tabs.style.setProperty('--position',stops[i][1]);
+   if(tabs.childElementCount!==3)tabs.style.setProperty('--count',tabs.childElementCount);
   }
   return {stage,photo,body:find('.story,.story-cover'),progress:find('.progress div'),tabs:find('.tabs')};
  });
@@ -337,6 +413,32 @@ function updateLimit(show){
  return i;
 }
 function go(key){
+ if(compare){
+  if(/^(archive|ref[0-3]|find[0-3])$/.test(key)){
+   panelTransition(()=>showPanel(key),true);
+   return;
+  }
+  if(/^path[01][1-6]$/.test(key)){
+   if(panel)dismiss();
+   const target=stops.findIndex(([c,t])=>c===4&&t===Number(key[5]));
+   if(branch!==Number(key[4])){
+    branch=Number(key[4]);
+    for(const [i,[c,t]] of stops.entries()){
+     if(c!==4)continue;
+     const v=views[i];
+     v.stage.innerHTML=render(c,t,'');
+     v.body=v.stage.querySelector('.story');
+     v.progress=v.stage.querySelector('.progress div');
+    }
+    measure();
+    jump(target,true);
+    root.querySelector('.switch [aria-current]').focus({preventScroll:true});
+    if(!reduced.matches)root.querySelector('.comparison').animate([{opacity:.2,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:320,easing});
+   }else jump(target);
+   return;
+  }
+  if(/^t[1-6]$/.test(key)){jump(active-tab+Number(key[1]));return}
+ }
  if(/^image[0-4]$/.test(key)){
   if(panel.startsWith('image')){
    showPanel(key);
@@ -395,13 +497,16 @@ document.addEventListener('click',e=>{
 });
 modal.onclick=e=>{
  e.preventDefault();
- if(walkthrough&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
+ if((compare||walkthrough)&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
  modal.classList.remove('magnified');zoom(true)
 };
 modal.oncancel=e=>{e.preventDefault();modal.classList.remove('magnified');zoom(true)};
 document.addEventListener('keydown',e=>{
  if(modal.open||e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.key==='Escape'&&panel)go('back');
+ if(compare&&panel&&/^(ref|find)/.test(panel)&&['ArrowRight','ArrowLeft'].includes(e.key)){
+  const n=Number(panel.at(-1))+(e.key==='ArrowRight'?1:-1);
+  if(n>=0&&n<4)go(panel.slice(0,-1)+n);
+ }else if(e.key==='Escape'&&panel)go('back');
  else if(!panel&&['ArrowRight','ArrowLeft'].includes(e.key)){
   e.preventDefault();jump(active+(e.key==='ArrowRight'?1:-1));
  }
