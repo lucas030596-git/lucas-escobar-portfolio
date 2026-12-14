@@ -280,8 +280,8 @@
 @media(max-width:1000px){.career-heading,.career-row,.career-foundation{gap:40px}}
 @media(max-width:680px){.about-intro{padding-bottom:45px}.career-heading,.career-row,.career-foundation{grid-template-columns:1fr;gap:25px}.career-heading{padding:28px 0 35px}.career-heading h2{font-size:37px}.career-row{padding:30px 0}.career-company h3{font-size:30px}.career-company .index{margin-bottom:12px}.career-detail h4{font-size:23px;margin-bottom:17px}.career-detail>p{font-size:15px}.career-tags{margin-top:20px}.career-section{padding-bottom:30px}.career-foundation{padding:35px 0 50px;gap:40px}.career-foundation h2{font-size:34px}.career-foundation>div>p:last-child{font-size:15px}}
 
-/* QoS case study uses the portfolio's existing project, case and gallery patterns. */
-.qos-project{grid-column:auto}
+/* Monitoring case study uses the portfolio's existing project, case and gallery patterns. */
+.monitoring-project{grid-column:auto}
 .projects-grid .project .project-image{padding:0;background:#27372f;aspect-ratio:1.35}
 .projects-grid .project .project-image img{width:100%;height:100%;object-fit:cover}
 
@@ -299,9 +299,9 @@
 .cover-foot{position:absolute;bottom:5%;left:6.5%;right:6.5%;display:flex;justify-content:space-between;font-size:1.35cqw;letter-spacing:.11em;color:#b3c1ad;z-index:3}
 .cover-screen{position:absolute;overflow:hidden;background:#f7f7fa;border-radius:1.8cqw;box-shadow:0 2cqw 5cqw #101d2055;border:1px solid #ffffff44}
 .projects-grid .project .case-cover .cover-screen img{max-width:none;object-fit:contain;transition:none;transform:none;border-radius:0}
-.qos-screen{width:91%;height:39%;left:14%;top:49%;transform:rotate(-5deg);transform-origin:top left}
-.projects-grid .project .cover-qos .qos-screen img{width:100%;height:auto}
-.cover-qos .cover-foot{bottom:4%;text-shadow:0 1px 4px #27372f}
+.monitoring-screen{width:91%;height:39%;left:14%;top:49%;transform:rotate(-5deg);transform-origin:top left}
+.projects-grid .project .cover-monitoring .monitoring-screen img{width:100%;height:auto}
+.cover-monitoring .cover-foot{bottom:4%;text-shadow:0 1px 4px #27372f}
 .cover-plans .cover-title{top:23%;font-size:7.4cqw}
 .cover-plans .cover-caption{top:63%;font-size:2.1cqw}
 .plans-screen{left:50%;top:19%;width:59%;height:67%;transform:rotate(7deg);border-radius:3cqw}
@@ -375,14 +375,14 @@ html[lang="es"] .hero h1,html[lang="pt-BR"] .hero h1{font-size:clamp(40px,8.4vw,
 .contact-location{font-size:14px;color:var(--ink)}
 .page-action{margin-top:25px}
 
-/* GoodRec supplementary walkthrough, following Initial setup. */
+/* Supplementary walkthrough, following Initial setup. */
 .case-demo{grid-column:1/-1;width:100%;min-width:0;margin-top:40px}
 .case-demo-heading{max-width:640px;margin:0 0 24px}
 .case-demo-heading h3{font-size:clamp(24px,3vw,34px);line-height:1.18;letter-spacing:-.04em;margin:0 0 12px}
 .case-demo-heading p,.case-demo-note{font-size:14px;line-height:1.6;color:var(--muted)}
-.goodrec-demo-frame{display:block;width:100%;height:700px;border:0;border-radius:18px;background:#101111}
+.case-walkthrough-frame{display:block;width:100%;height:700px;border:0;border-radius:18px;background:#101111}
 .case-demo-note{margin:12px 0 0}
-@media(max-width:600px){.goodrec-demo-frame{height:720px}.case-demo{margin-top:24px}}
+@media(max-width:600px){.case-walkthrough-frame{height:720px}.case-demo{margin-top:24px}}
 
 /* Anonymous public project covers: abstract illustrations, no client imagery. */
 .generic-featured-art,.projects-grid .project .generic-cover{position:relative;isolation:isolate;overflow:hidden;background:#27372f;min-width:0}

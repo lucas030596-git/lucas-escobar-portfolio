@@ -1,6 +1,6 @@
 # Lucas Escobar — Portfolio
 
-A static product design portfolio featuring GoodRec and Holafly.
+A static product design portfolio with illustrative previews and password-protected case studies.
 
 ## Preview
 Open `index.html` or serve the repository root with any static HTTP server. No build or dependency installation is needed.
@@ -18,7 +18,7 @@ In repository **Settings → Pages**, set **Source → GitHub Actions**. The inc
 
 ## Notes
 The contact form opens a draft in the visitor's email app; it does not send messages.
-GoodRec launch results are pending. Unverified baseline numbers were omitted.
+
 ## Protected media
 
 Run `node scripts/validate-portfolio.mjs` before deploying. It rejects unexpected media in the public assets directory. To verify decryption locally, run `node scripts/media-vault.mjs` from an interactive terminal. Enter the existing password only at the hidden prompt. Keep original materials outside Git. The one-time migration mode creates a new vault and refuses to overwrite an existing one.
@@ -65,13 +65,10 @@ navigation. Collection has not been verified until a real property is connected.
 
 ## Public project presentation
 
-`portfolio-config.js` sets `projectPresentation: 'generic'` for anonymous public
-project titles, abstract CSS covers, password-gate titles, and neutral links.
-Home-page role captions also use generic descriptions in this mode. The About
-page and résumé retain the actual professional history. The unlocked case text,
-case password, original artwork, and analytics IDs are preserved.
+Use the neutral routes listed in `portfolio-config.js` for links and analytics.
+Use the same public ID for each encrypted entry. Client-specific legacy IDs
+are retired. Share the public routes even for readers who have the password.
 
-Keep the generic presentation enabled. The legacy branded layouts used unrestricted screenshots that are now encrypted.
-
-Old project URLs continue to open the same case, then normalize to a neutral
-URL in generic mode. Presentation settings are independent of encryption.
+The six illustrated previews are fictional. Experience and About share
+the same role summaries. Keep client details, original screens, and
+research in the protected material.

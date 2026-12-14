@@ -76,8 +76,11 @@
    document.cookie = name + '=; Max-Age=0; Path=/; Domain=lucasescobar.me';
   }
  }
- const projects = new Set(['goodrec', 'qos', 'b2b-plans', 'bulk-assignment', ...Object.keys(window.PORTFOLIO?.publicCases??{}).filter(id=>Object.hasOwn(window.PORTFOLIO.encrypted.cases,id)||Object.hasOwn(window.PORTFOLIO.openCases??{},id))]);
- const routes = new Set(['home', 'projects', 'about', 'contact', 'privacy', 'accessibility-and-privacy', ...projects]);
+ const projects = new Set(window.PORTFOLIO_CONFIG.caseRoutes);
+ for(const [id,card] of Object.entries(window.PORTFOLIO.publicCases??{})){
+  if(id===card.slug)projects.add(id);
+ }
+ const routes = new Set(['home', 'projects', 'about', 'contact', 'privacy', ...projects]);
  let lastView = '';
  let previousLocation = document.referrer ? (() => {
   try { return new URL(document.referrer).origin; } catch { return ''; }

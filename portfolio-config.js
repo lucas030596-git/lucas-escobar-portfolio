@@ -1,4 +1,5 @@
 'use strict';
-// Legacy branded covers require private media. Keep the public index generic.
-// This controls public presentation only; it is not an access-control setting.
-window.PORTFOLIO_CONFIG = Object.freeze({ projectPresentation: 'generic' });
+// Public route identifiers in editorial order. Never place client names here.
+window.PORTFOLIO_CONFIG = Object.freeze({
+ caseRoutes:Object.freeze(["mobile-onboarding","network-monitoring","plan-selection","bulk-workflows","accessibility-and-privacy","post-game-feedback"])
+});

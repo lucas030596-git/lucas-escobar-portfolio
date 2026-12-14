@@ -1,50 +1,29 @@
 'use strict';
 const DATA=window.PORTFOLIO;
 
-// Public project presentation. Internal case IDs, encryption and analytics stay stable.
-const genericProjects = window.PORTFOLIO_CONFIG?.projectPresentation !== 'branded';
+// Public case identifiers are shared by the encrypted catalog, navigation and analytics.
+
 const publicProjects = {
  'accessibility-and-privacy': { slug:'accessibility-and-privacy', title:'Mobile checkout compliance', category:'Accessibility and privacy', number:'05' },
- 'goodrec': { slug:'mobile-onboarding', title:'Mobile onboarding', category:'Consumer mobile app', kind:'onboarding', number:'01' },
- 'qos': { slug:'network-monitoring', title:'Network monitoring', category:'Internal operations platform', kind:'monitoring', number:'02' },
- 'b2b-plans': { slug:'plan-selection', title:'Plan selection', category:'B2B subscription platform', kind:'plans', number:'03' },
- 'bulk-assignment': { slug:'bulk-workflows', title:'Bulk workflows', category:'B2B administration platform', kind:'bulk', number:'04' }
+ 'mobile-onboarding': { slug:'mobile-onboarding', title:'Mobile onboarding', category:'Consumer mobile app', kind:'onboarding', number:'01' },
+ 'network-monitoring': { slug:'network-monitoring', title:'Network monitoring', category:'Internal operations platform', kind:'monitoring', number:'02' },
+ 'plan-selection': { slug:'plan-selection', title:'Plan selection', category:'B2B subscription platform', kind:'plans', number:'03' },
+ 'bulk-workflows': { slug:'bulk-workflows', title:'Bulk workflows', category:'B2B administration platform', kind:'bulk', number:'04' }
 };
 const openCases=DATA.openCases??Object.create(null);
 const extraProjects=Object.fromEntries(Object.entries(DATA.publicCases??{}).filter(([id])=>(Object.hasOwn(DATA.encrypted.cases,id)||Object.hasOwn(openCases,id))&&!Object.hasOwn(publicProjects,id)).map(([id,p],i)=>[id,{...p,number:String(Object.keys(publicProjects).length+i+1).padStart(2,'0')}]));
 Object.assign(publicProjects,extraProjects);
 const projectIDsBySlug = Object.fromEntries(Object.entries(publicProjects).map(([id,project])=>[project.slug,id]));
-function publicProjectHref(id){return '#/'+(genericProjects?publicProjects[id].slug:id);}
+function publicProjectHref(id){return '#/'+publicProjects[id].slug;}
 function normalizeProjectLinks(){
  for(const anchor of root.querySelectorAll('a[href^="#/"]')){
   const id=anchor.getAttribute('href').slice(2);
-  if(genericProjects&&Object.hasOwn(publicProjects,id))anchor.setAttribute('href',publicProjectHref(id));
+  if(Object.hasOwn(publicProjects,id))anchor.setAttribute('href',publicProjectHref(id));
  }
 }
-function genericCover(kind,featured=false){
- const motifs={
-  onboarding:'<div class="abstract-phones"><div class="abstract-phone"><i></i><b></b><span></span><span></span><em></em></div><div class="abstract-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div><div class="abstract-phone"><i></i><b></b><span></span><span></span><em></em></div></div>',
-  monitoring:'<div class="abstract-dashboard"><div class="abstract-sidebar"></div><div class="abstract-dashboard-main"><div class="abstract-stat-row"><i></i><i></i><i></i></div><div class="abstract-chart"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="abstract-table"><i></i><i></i><i></i></div></div></div>',
-  plans:'<div class="abstract-plans"><div><i></i><b></b><span></span><span></span><em></em></div><div><i></i><b></b><span></span><span></span><em></em></div><div><i></i><b></b><span></span><span></span><em></em></div></div>',
-  accessibility:'<div class="abstract-accessibility"><div><i></i><span></span><span></span><b></b></div><div><i></i><span></span><b></b></div></div>',
-  bulk:'<div class="abstract-workflow"><div class="abstract-people"><i></i><i></i><i></i><i></i><i></i><i></i></div><b class="abstract-connector"></b><div class="abstract-summary"><i></i><span></span><span></span><em></em></div></div>'
- };
- return `<div class="${featured?'generic-featured-art':'project-image generic-cover'} generic-${kind}" aria-hidden="true"><div class="generic-cover-grid"></div>${motifs[kind]}</div>`;
-}
-function extraProjectText(p,k){return esc(p.translations?.[language]?.[k]??p[k]);}
-function extraProjectCards(exclude=[]){return Object.entries(extraProjects).filter(([id])=>!exclude.includes(id)).map(([id,p])=>`<a class="project" href="${publicProjectHref(id)}" aria-label="${esc(t('Explore case study'))}: ${extraProjectText(p,'title')}" aria-describedby="project-access-${id}">${genericCover(p.kind)}<div class="project-info"><div><h3>${extraProjectText(p,'title')}</h3><p>${extraProjectText(p,'category')}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-${id}">${t(Object.hasOwn(openCases,id)?'Case study':'Password required · Case study')} ${p.number}</span></a>`).join('');}
-function accessibilityProjectCard(){
- return `<a class="project" href="#/accessibility-and-privacy">${genericCover('accessibility')}<div class="project-info"><div><h3>${t('Mobile checkout compliance')}</h3><p>${t('Accessibility and privacy')}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked">${t('Password required · Case study')} ${publicProjects['accessibility-and-privacy'].number}</span></a>`;
-}
-function publicProjectNote(){return genericProjects?'<p class="public-project-note">'+t("Project names and previews have been anonymized for confidentiality.")+'</p>':'';}
-function genericProjectCards(){
- const project=publicProjects.goodrec;
- return `<a class="project featured generic-featured" href="${publicProjectHref('goodrec')}" aria-label="${t('Explore case study')}: ${t(project.title)}" aria-describedby="project-access-goodrec"><div class="featured-copy"><div><span class="tag">${t('Featured case study · Mobile product')}</span><h2>${t('A clearer start.<br>A connected journey.')}</h2><p>${t('Designing sign-up, initial preferences, and the paths that help people return.')}</p></div><div class="project-bottom"><div>${t(project.title)}<br><span class="locked" id="project-access-goodrec">${t('Password required · Case study')} 01</span></div><span class="arrow" aria-hidden="true">↗</span></div></div>${genericCover('onboarding',true)}</a><div class="projects-grid">${['qos','b2b-plans','bulk-assignment'].map(id=>{const project=publicProjects[id];return `<a class="project" href="${publicProjectHref(id)}" aria-label="${t('Explore case study')}: ${t(project.title)}" aria-describedby="project-access-${id}">${genericCover(project.kind)}<div class="project-info"><div><h3>${t(project.title)}</h3><p>${t(project.category)}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-${id}">${t('Password required · Case study')} ${project.number}</span></a>`;}).join('')}${accessibilityProjectCard()}${extraProjectCards()}</div>`;
-}
-// Public teasers use only anonymous topics and the existing work illustrations.
 const previewCopy = {
  es: {
-  labels:['El caso completo','Por confidencialidad, guardo las pantallas y el proceso detrás de una clave.','¿No tienes clave?','Siguiente proyecto','Cómo lo pienso','Vista previa'],
+  labels:['El caso completo','Este ejemplo es ficticio y muestra cómo pienso al diseñar. Las pantallas y los datos del proyecto real son confidenciales.','¿No tienes clave?','Siguiente proyecto','Cómo lo pienso','Vista previa'],
   questions:[
    ['¿Qué hace falta para empezar?', 'Cuando abro una app por primera vez, quiero probarla. Cada pregunta del registro me tiene que dar una buena razón para quedarme.', 'Tomo cada dato y me pregunto qué podría hacer la persona si lo dejara para después.'],
    ['¿Por dónde empiezo a investigar?', 'Cuando varias señales cambian a la vez, la más llamativa puede llevarse toda la atención.', 'Me interesa que se pueda pasar de una señal al contexto. Qué cambió, desde cuándo y a quién afecta.'],
@@ -54,7 +33,7 @@ const previewCopy = {
    ['¿Qué vale la pena preguntar después de jugar?', 'Al terminar un partido, cada persona se lleva una historia distinta. Una puntuación puede dejar fuera justo lo que importa.', 'Empiezo por la decisión que se podría tomar con la respuesta. Si no la tengo clara, vuelvo a pensar la pregunta.']
   ]},
  en: {
-  labels:['The full case study','I keep the screens and design process behind a password to respect confidentiality.','Need a password?','Next project','How I think about it','Preview'],
+  labels:['The full case study','This fictional example shows how I approach design. The actual project screens and data are confidential.','Need a password?','Next project','How I think about it','Preview'],
   questions:[
    ['What do I need to get started?', 'When I open an app for the first time, I want to try it out. Every question at sign-up has to give me a reason to stick around.', 'I look at each field and ask what someone could do if they filled it in later.'],
    ['Where do I start looking?', 'When several signals change at once, the one that stands out can grab all the attention.', 'I want people to be able to follow a signal back to its context. What changed, when did it start and who’s affected?'],
@@ -64,7 +43,7 @@ const previewCopy = {
    ['What’s worth asking after a game?', 'Everyone walks away from a game with a different story. A rating can leave out the part that matters most.', 'I start with the decision the answer could inform. If I can’t name it, I rethink the question.']
   ]},
  pt: {
-  labels:['O estudo de caso completo','Por confidencialidade, as telas e o processo de design ficam protegidos por senha.','Ainda não tem senha?','Próximo projeto','Como eu penso','Prévia'],
+  labels:['O estudo de caso completo','Este exemplo fictício mostra como penso ao projetar. As telas e os dados do projeto real são confidenciais.','Ainda não tem senha?','Próximo projeto','Como eu penso','Prévia'],
   questions:[
    ['O que preciso para começar?', 'Quando abro um app pela primeira vez, quero experimentar. Cada pergunta no cadastro precisa me dar um bom motivo para continuar.', 'Olho para cada campo e me pergunto o que a pessoa poderia fazer se deixasse para preenchê-lo depois.'],
    ['Por onde começo a investigar?', 'Quando vários sinais mudam ao mesmo tempo, o que mais chama a atenção pode acabar ofuscando os outros.', 'Quero que a pessoa consiga partir de um sinal e entender o contexto. O que mudou, desde quando e quem foi afetado?'],
@@ -82,7 +61,7 @@ function publicPreview(slug){
  const [full,why,need,more,thinking]=previewCopy[language].labels;
  const [question,intro,lens]=previewCopy[language].questions[i];
  const labels=workLabels[language];
- const order=['goodrec','qos','b2b-plans','bulk-assignment','accessibility-and-privacy','post-game-feedback'];
+ const order=window.PORTFOLIO_CONFIG.caseRoutes;
  const next=order[(i+1)%order.length];
  const request='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')+' — '+labels[i+1]);
  return `<div class="editorial preview" data-case="${project.slug}">
@@ -108,6 +87,7 @@ function publicPreview(slug){
  </div>`;
 }
 
+function extraProjectText(p,k){return esc(p.translations?.[language]?.[k]??p[k]);}
 function genericProjectGate(slug){
  if(Number(publicProjects[slug].number)<=6)return publicPreview(slug);
  const project=publicProjects[slug];
@@ -162,14 +142,6 @@ let route='home';
 function image(name,alt,cls='',lazy=true,width,height){return `<img ${mediaAttribute(name)} alt="${esc(alt)}" class="${cls}" ${width&&height?`width="${Number(width)}" height="${Number(height)}"`:''} ${lazy?'loading="lazy"':''} decoding="async">`;}
 const link=(label,href)=>`<a class="text-link" href="${href}">${label}<span aria-hidden="true">↗</span></a>`;
 function footer(){return `<div class="wrap"><section class="cta" aria-label="${t("Contact Lucas")}"><div class="cta-top"><h2>${t("Good work starts<br>with a conversation.")}</h2><a class="big-arrow" href="#/contact" aria-label="${t("Start a conversation with Lucas")}">↗</a></div><div class="cta-bottom"><p>${t("Working on a product challenge?<br>I’d like to hear what you’re thinking.")}</p><a class="email" href="mailto:hello@lucasescobar.me">hello@lucasescobar.me</a></div></section><footer class="footer"><span>© ${new Date().getFullYear()} Lucas Escobar · ${t("Built with intention.")}</span><div class="footer-links"><button type="button" class="cookie-footer-link" data-cookie="open">${t("Cookie choices")}</button><a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="${CV}" target="_blank" rel="noopener">${t("Résumé")} ↗</a><a href="#/about">${t("Colombia · Working remotely")}</a></div></footer></div>`;}
-function projectCover(kind){
- const top=label=>`<div class="cover-top"><span class="cover-brand">holafly</span><span>${label}</span></div>`;
- const foot=label=>`<div class="cover-foot"><span>${t("HOLΑFLY / PRODUCT DESIGN")}</span><span>${label}</span></div>`;
- if(kind==='qos')return `<div class="project-image case-cover cover-qos">${top(t("QoS Monitoring"))}<div class="cover-title">${t("From signal<br><em>to clarity.</em>")}</div><span class="cover-caption">${t("A clearer view of network incidents.")}</span><div class="cover-screen qos-screen">${image('qos-overview.png',t("QoS Monitoring interface with incident overview and investigation table"))}</div>${foot(t("DETECT → INVESTIGATE"))}</div>`;
- if(kind==='plans')return `<div class="project-image case-cover cover-plans">${top(t("Plans Redesign"))}<div class="cover-title">${t("The right<br>plan,<br><em>made clear.</em>")}</div><span class="cover-caption">${t("Compare.<br>Choose.<br>Keep moving.")}</span><div class="cover-screen plans-screen">${image('plans-cover.png',t("Holafly mobile screens for comparing plans and completing a purchase"))}</div>${foot(t("COMPARE → CHOOSE"))}</div>`;
- return `<div class="project-image case-cover cover-bulk">${top(t("Bulk Assignment"))}<div class="cover-title">${t("One plan.<br><em>Many people.</em>")}</div><span class="cover-caption">${t("A guided flow, from selection to assignment.")}</span><div class="bulk-path" aria-hidden="true"><span>${t("01 / Select")}</span><span>${t("02 / Review")}</span><span>${t("03 / Assign")}</span></div><div class="cover-screen bulk-screen">${image('bulk-1.webp',t("Holafly user management interface for assigning plans in bulk"))}</div><div class="cover-screen bulk-detail">${image('bulk-cover.png',t("Detail of selected users in the bulk assignment flow"))}</div>${foot(t("SELECT → ASSIGN"))}</div>`;
-}
-function projects(){if(genericProjects)return genericProjectCards();return `<a class="project featured" href="#/goodrec" aria-label="${t("Read GoodRec onboarding case study")}" aria-describedby="project-access-goodrec"><div class="featured-copy"><div><span class="tag">${t("Featured case study · Mobile product")}</span><h2>${t("A better start.<br>A clearer way<br>to play.")}</h2><p>${t("Designing the paths between signing up, finding games, and coming back to GoodRec.")}</p></div><div class="project-bottom"><div>${t("GoodRec — Onboarding")}<br><span class="locked" id="project-access-goodrec">${t("Password required · Case study")} 01</span></div><span class="arrow" aria-hidden="true">↗</span></div></div><div class="featured-art"><span class="art-label">${t("GoodRec / From sign-up to setup")}</span>${image(DATA.images.location,t("GoodRec location selection"))}${image(DATA.images.welcome,t("GoodRec welcome screen"))}${image(DATA.images.sport,t("GoodRec sport preferences"))}<span class="art-foot">${t("01 — 05 / Selected work")}</span></div></a><div class="projects-grid"><a class="project qos-project" href="#/qos" aria-label="${t("Read Holafly QoS Monitoring case study")}" aria-describedby="project-access-qos">${projectCover('qos')}<div class="project-info"><div><h3>${t("Holafly QoS Monitoring")}</h3><p>${t("Holafly · Incident detection and investigation")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-qos">${t("Password required · Case study")} ${publicProjects.qos.number}</span></a><a class="project" href="#/b2b-plans">${projectCover('plans')}<div class="project-info"><div><h3>${t("HBC Plans Redesign")}</h3><p>${t("Holafly · B2B product experience")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked">${t("Password required · Case study")} ${publicProjects['b2b-plans'].number}</span></a><a class="project" href="#/bulk-assignment">${projectCover('bulk')}<div class="project-info"><div><h3>${t("HBC Bulk Assignment")}</h3><p>${t("Holafly · B2B workflows")}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked">${t("Password required · Case study")} ${publicProjects['bulk-assignment'].number}</span></a>${accessibilityProjectCard()}${extraProjectCards()}</div>`;}
 // The two editorial spreads share the public catalogue and protected routes.
 const workLabels = {
  en: ['Work', 'Mobile onboarding', 'Network monitoring', 'Plan selection', 'Bulk workflows', 'Accessible checkout', 'Post-game feedback', 'More work', 'How I think', 'Public previews', 'Request access'],
@@ -177,13 +149,25 @@ const workLabels = {
  pt: ['Projetos', 'Cadastro no app', 'Monitoramento de rede', 'Escolha de planos', 'Ações em lote', 'Pagamento acessível', 'Depois do jogo', 'Ver mais', 'Como penso', 'Prévias públicas', 'Solicitar acesso']
 };
 
+function publicProjectNote(){return '<p class="public-project-note">'+t("Project names and previews have been anonymized for confidentiality.")+'</p>';}
+function genericCover(kind,featured=false){
+ const motifs={
+  onboarding:'<div class="abstract-phones"><div class="abstract-phone"><i></i><b></b><span></span><span></span><em></em></div><div class="abstract-phone"><i></i><b></b><span></span><span></span><span></span><em></em></div><div class="abstract-phone"><i></i><b></b><span></span><span></span><em></em></div></div>',
+  monitoring:'<div class="abstract-dashboard"><div class="abstract-sidebar"></div><div class="abstract-dashboard-main"><div class="abstract-stat-row"><i></i><i></i><i></i></div><div class="abstract-chart"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div><div class="abstract-table"><i></i><i></i><i></i></div></div></div>',
+  plans:'<div class="abstract-plans"><div><i></i><b></b><span></span><span></span><em></em></div><div><i></i><b></b><span></span><span></span><em></em></div><div><i></i><b></b><span></span><span></span><em></em></div></div>',
+  accessibility:'<div class="abstract-accessibility"><div><i></i><span></span><span></span><b></b></div><div><i></i><span></span><b></b></div></div>',
+  bulk:'<div class="abstract-workflow"><div class="abstract-people"><i></i><i></i><i></i><i></i><i></i><i></i></div><b class="abstract-connector"></b><div class="abstract-summary"><i></i><span></span><span></span><em></em></div></div>'
+ };
+ return `<div class="${featured?'generic-featured-art':'project-image generic-cover'} generic-${kind}" aria-hidden="true"><div class="generic-cover-grid"></div>${motifs[kind]}</div>`;
+}
+function extraProjectCards(exclude=[]){return Object.entries(extraProjects).filter(([id])=>!exclude.includes(id)).map(([id,p])=>`<a class="project" href="${publicProjectHref(id)}" aria-label="${esc(t('Explore case study'))}: ${extraProjectText(p,'title')}" aria-describedby="project-access-${id}">${genericCover(p.kind)}<div class="project-info"><div><h3>${extraProjectText(p,'title')}</h3><p>${extraProjectText(p,'category')}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-${id}">${t(Object.hasOwn(openCases,id)?'Case study':'Password required · Case study')} ${p.number}</span></a>`).join('');}
 function workIndex(standalone = false) {
  const labels = workLabels[language];
- const ids = ['goodrec','qos','b2b-plans','bulk-assignment','accessibility-and-privacy','post-game-feedback'];
+ const ids = window.PORTFOLIO_CONFIG.caseRoutes;
  const card = id => {
   const project = publicProjects[id];
   const title = labels[Number(project.number)];
-  const featured = id === 'goodrec' || id === 'post-game-feedback';
+  const featured = id === 'mobile-onboarding' || id === 'post-game-feedback';
   return `<a class="folio-card${featured?' folio-large':''}" href="${publicProjectHref(id)}"
     aria-describedby="project-access-${id}" data-case="${project.slug}">
     <span>${title}</span><span aria-hidden="true">↗</span>
@@ -325,20 +309,20 @@ const experienceIndex = [
     "en": {
       "period": "Oct 2026 — Present",
       "role": "Freelance Product Designer",
-      "body": "I mapped sign-up and the paths back for people who left halfway through or found no games nearby.",
-      "skills": "User flows / Recovery states"
+      "body": "I map out different ways people might use a product and work with the team to test our assumptions.",
+      "skills": "Interaction design / Collaboration"
     },
     "es": {
       "period": "Oct 2026 — Actualidad",
       "role": "Diseñador de producto freelance",
-      "body": "Diseñé el registro y las rutas para quienes vuelven a mitad del proceso o no encuentran partidos cerca.",
-      "skills": "Flujos de usuario / Recuperación"
+      "body": "Exploro distintas formas de usar un producto y pongo a prueba nuestras ideas con el equipo.",
+      "skills": "Diseño de interacción / Colaboración"
     },
     "pt": {
       "period": "Out 2026 — Hoje",
       "role": "Designer de produto freelancer",
-      "body": "Desenhei o cadastro e os caminhos para quem volta no meio do processo ou não encontra jogos por perto.",
-      "skills": "Fluxos de usuário / Recuperação"
+      "body": "Exploro diferentes formas de usar um produto e testo nossas ideias com a equipe.",
+      "skills": "Design de interação / Colaboração"
     }
   },
   {
@@ -346,20 +330,20 @@ const experienceIndex = [
     "en": {
       "period": "Jan 2024 — Present",
       "role": "Product Designer",
-      "body": "I led the redesign of Holafly Hub 2.0, including how teams assign plans in bulk and manage permissions.",
-      "skills": "B2B platforms / Operations"
+      "body": "I work with product and engineering to turn complex requirements into decisions people can understand.",
+      "skills": "Product design / Systems"
     },
     "es": {
       "period": "Ene 2024 — Actualidad",
       "role": "Diseñador de producto",
-      "body": "Lideré el rediseño de Holafly Hub 2.0, desde la asignación masiva de planes hasta la gestión de permisos.",
-      "skills": "Plataformas B2B / Operaciones"
+      "body": "Trabajo con producto e ingeniería para convertir requisitos complejos en decisiones que la gente pueda entender.",
+      "skills": "Diseño de producto / Sistemas"
     },
     "pt": {
       "period": "Jan 2024 — Hoje",
       "role": "Designer de produto",
-      "body": "Liderei o redesign do Holafly Hub 2.0, da atribuição de planos em lote até a gestão de permissões.",
-      "skills": "Plataformas B2B / Operações"
+      "body": "Trabalho com produto e engenharia para transformar requisitos complexos em decisões que as pessoas entendam.",
+      "skills": "Design de produto / Sistemas"
     }
   },
   {
@@ -367,19 +351,19 @@ const experienceIndex = [
     "en": {
       "period": "Jan — Feb 2024",
       "role": "Product Designer",
-      "body": "I turned workshops with Mastercard and its partners into flows and prototypes for an internal dashboard.",
+      "body": "I turned workshop discussions into prototypes the team could try and refine.",
       "skills": "Workshops / Prototyping"
     },
     "es": {
       "period": "Ene — Feb 2024",
       "role": "Diseñador de producto",
-      "body": "Convertí los requisitos de Mastercard y sus socios en flujos y prototipos para un panel interno.",
+      "body": "Convertí lo que discutimos en talleres en prototipos que el equipo podía probar y ajustar.",
       "skills": "Talleres / Prototipado"
     },
     "pt": {
       "period": "Jan — Fev 2024",
       "role": "Designer de produto",
-      "body": "Transformei os requisitos da Mastercard e de seus parceiros em fluxos e protótipos para um painel interno.",
+      "body": "Transformei as conversas das oficinas em protótipos que a equipe podia testar e ajustar.",
       "skills": "Oficinas / Prototipagem"
     }
   },
@@ -388,19 +372,19 @@ const experienceIndex = [
     "en": {
       "period": "Aug — Nov 2023",
       "role": "Product Designer",
-      "body": "I designed a chatbot, maintained the Gepeto design system and reviewed the interface with developers.",
+      "body": "I maintained a design system and worked with developers to review how designs translated into code.",
       "skills": "Design systems / Design QA"
     },
     "es": {
       "period": "Ago — Nov 2023",
       "role": "Diseñador de producto",
-      "body": "Diseñé un chatbot, mantuve el sistema de diseño Gepeto y revisé la implementación con desarrollo.",
+      "body": "Mantuve un sistema de diseño y revisé con desarrollo cómo se llevaban las propuestas a código.",
       "skills": "Sistemas de diseño / Control de calidad"
     },
     "pt": {
       "period": "Ago — Nov 2023",
       "role": "Designer de produto",
-      "body": "Desenhei um chatbot, mantive o sistema de design Gepeto e revisei a implementação com a equipe técnica.",
+      "body": "Mantive um sistema de design e revisei com a equipe de desenvolvimento como as propostas viravam código.",
       "skills": "Sistemas de design / Qualidade"
     }
   },
@@ -430,19 +414,19 @@ const experienceIndex = [
     "en": {
       "period": "Aug 2021 — Jul 2022",
       "role": "Product Designer",
-      "body": "I redesigned the GoDigg and Ethnovate sites and developed a lead generation strategy for a mining app.",
+      "body": "I redesigned websites and explored ways to help visitors get in touch.",
       "skills": "Brand design / Lead generation"
     },
     "es": {
       "period": "Ago 2021 — Jul 2022",
       "role": "Diseñador de producto",
-      "body": "Rediseñé los sitios de GoDigg y Ethnovate y definí cómo captar clientes para una aplicación del sector minero.",
+      "body": "Rediseñé sitios web y exploré cómo facilitar el primer contacto con quienes los visitaban.",
       "skills": "Marca / Captación de clientes"
     },
     "pt": {
       "period": "Ago 2021 — Jul 2022",
       "role": "Designer de produto",
-      "body": "Redesenhei os sites da GoDigg e da Ethnovate e defini como atrair clientes para um aplicativo de mineração.",
+      "body": "Redesenhei sites e explorei formas de facilitar o primeiro contato com quem os visitava.",
       "skills": "Marca / Captação de clientes"
     }
   }
@@ -554,21 +538,11 @@ function contactScene() {
    </footer>
  </section>`;
 }
-function home(){return `${Petalo.html(language)}${genericProjects ? workIndex() : `<div class="wrap"><section id="selected-work" class="work" aria-label="${t("Selected work")}"><div class="section-top"><p class="eyebrow">${t("Selected work")} <span aria-hidden="true">↓</span></p>${link(t('Request case study access'),'mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')))}</div>${publicProjectNote()}${projects()}</section></div>`}${genericProjects ? thinkingScenes() : `<section id="approach" class="approach"><div class="wrap approach-grid"><p class="eyebrow">${t("How I think / How I work")}</p><div><h2>${t("The happy path is<br>only the beginning.")}</h2><div class="principles"><div><span class="index">${t("01 / Ask better questions")}</span><h3>${t("Make the decision explicit.")}</h3><p>${t("What needs to happen now? What can wait? I work with product and engineering to turn those questions into a clear direction.")}</p></div><div><span class="index">${t("02 / Design for continuity")}</span><h3>${t("Keep people moving.")}</h3><p>${t("Interrupted sessions, missing information, and empty states deserve the same care as the ideal experience.")}</p></div></div></div></div></section>`}${genericProjects ? Bio.html(language) : `<div class="wrap"><section class="about-strip"><p>${t("From mobile onboarding to business tools, I connect the larger product journey with the details that make it work.")}</p>${link(t("A little more about me"),'#/about')}</section></div>`}${genericProjects ? contactScene() : footer()}`;}
-function listing(){if(genericProjects)return workIndex(true)+footer();return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("Selected work / 2026")}</p><h1>${t("Different challenges.<br>One thoughtful approach.")}</h1><p>${t("A closer look at the problems, decisions, and details behind my work.")}</p></header><section class="work" aria-label="${t("All projects")}">${publicProjectNote()}${projects()}</section></div>${footer()}`;}
-function workHistory(){
- return [
-  {company:'GoodRec',role:t("Freelance Product Designer"),period:t("Oct 2026 — Present"),summary:t("Designing a clearer start for a community built around pickup games."),detail:t("My work covers sign-up, initial preferences, interrupted registrations, and existing accounts with missing information. I map the scenarios around the main journey, including cities with no games, city suggestions, and the invitation to become a host after onboarding."),contribution:t("Benchmarking, user flows, a state matrix, interface design, and implementation documentation — developed with product, engineering, and content."),tags:[t("Mobile onboarding"),t("Returning users"),t("Recovery states")]},
-  {company:'Holafly',role:t("Product Designer"),period:t("Jan 2024 — Present"),summary:t("Connecting customer experiences with the operational systems behind them."),detail:t("I design B2B platforms, internal tools, and customer-facing experiences across web and mobile. The work means understanding the needs of product, engineering, operations, and regional teams, then translating them into flows people can use."),contribution:t("I led the design of Holafly Hub 2.0, covering customers, eSIM plans, users, and operational workflows. My B2B work includes bulk plan assignment, permissions, fraud management, and payment-status scenarios. I also designed experiences for the Japanese market, working with regional stakeholders to adapt flows and priorities."),tags:[t("B2B platforms"),t("Internal tools"),t("Regional experiences")]},
-  {company:'VML',role:t("Product Designer"),period:t("Jan — Feb 2024"),summary:t("Turning partner requirements into a dashboard for Mastercard."),detail:t("At VML, I designed an internal dashboard experience for Mastercard and its partner network. I worked with stakeholders to define requirements and translate business needs into clear product flows."),contribution:t("The work spanned workshops, user flows, wireframes, high-fidelity interfaces, interactive prototypes, and design specifications for development handoff."),tags:[t("Partner dashboard"),t("Stakeholder alignment"),t("End-to-end design")]},
-  {company:'Dynamic Devs',role:t("Product Designer"),period:t("Aug — Nov 2023"),summary:t("Expanding from individual interfaces to reusable product patterns."),detail:t("I designed conversational interfaces, dashboards, websites, and marketing experiences for international clients, collaborating with developers and stakeholders throughout delivery."),contribution:t("I designed and supported the implementation of a chatbot experience, established and maintained the Gepeto Design System, and reviewed implementations to keep the final product consistent with the design."),tags:[t("Conversational UI"),t("Design systems"),t("Design QA")]},
-  {company:'Wunderman Thompson Studios',role:t("Product Designer"),period:t("Aug 2022 — Jul 2023"),summary:t("Building my interface craft in multidisciplinary agency teams."),detail:t("I designed responsive websites, landing pages, campaign experiences, and high-fidelity interfaces for global brands. Working alongside content, strategy, and development teams taught me to connect visual decisions with a broader brief."),contribution:t("I created wireframes, prototypes, interface concepts, and mockups for client presentations and commercial proposals."),tags:[t("Responsive websites"),t("Campaign experiences"),t("Visual design")]},
-  {company:'GoDigg',role:t("Product Designer"),period:t("Aug 2021 — Jul 2022"),summary:t("Shaping digital experiences across very different industries."),detail:t("I designed websites and digital experiences for clients in real estate, cryptomining, and technology. This work combined interface design with brand and visual design across client projects."),contribution:t("I redesigned the GoDigg and Ethnovate websites and designed a lead-generation strategy and digital experience for a mining-sector application, alongside landing pages, wireframes, and high-fidelity prototypes."),tags:[t("Website redesigns"),t("Lead generation"),t("Brand & interface")]}
- ];
-}
+function home(){return Petalo.html(language)+workIndex()+thinkingScenes()+Bio.html(language)+contactScene();}
+function listing(){return workIndex(true)+footer();}
 function about(){
- const roles=workHistory();
- return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("About / Lucas Escobar")}</p><h1>${t("From visual craft<br>to product thinking.")}</h1><p>${t("A foundation in graphic design. A journey through agencies, digital products, and the systems that connect them.")}</p></header><section class="about-page about-intro"><div>${image('lucas.webp',t("Portrait of Lucas Escobar"),'about-photo',false)}<p class="about-photo-note">${t("Based in Medellín, Colombia.<br>Working across teams, markets, and time zones.")}</p></div><div><p class="about-lead">${t("I’m Lucas, a Product Designer whose work has grown from websites and visual interfaces to the decisions behind complex digital products.")}</p><p>${t("My background in graphic design shaped my attention to composition, hierarchy, and detail. Agency roles at GoDigg, Wunderman Thompson Studios, and Dynamic Devs gave me experience across industries and formats — from responsive websites and campaigns to dashboards, conversational interfaces, and design systems.")}</p><p>${t("At VML, I brought that experience into a partner dashboard for Mastercard. At Holafly, my scope expanded to B2B platforms, internal tools, and regional customer experiences. Today, I also work with GoodRec on mobile onboarding and the paths that help people find their way back into the product.")}</p><p>${t("Across these roles, I’ve become increasingly interested in what sits behind the interface: defining the problem with stakeholders, making trade-offs with engineering, and designing for the scenarios that are easy to overlook.")}</p><div class="about-resume">${link(t("View my résumé"),CV)}</div></div></section><section class="career-section" aria-labelledby="career-title"><div class="career-heading"><p class="eyebrow">${t("Experience / The journey so far")}</p><h2 id="career-title">${t("Different teams.<br>A growing perspective.")}</h2></div><ol class="career-list">${roles.map((job,i)=>`<li class="career-row"><div class="career-company"><span class="index">${String(i+1).padStart(2,'0')} / ${esc(job.period)}</span><h3>${esc(job.company)}</h3><p>${esc(job.role)}</p></div><div class="career-detail"><h4>${esc(job.summary)}</h4><p>${esc(job.detail)}</p><p>${esc(job.contribution)}</p><ul class="career-tags" aria-label="${t("Areas of work")}">${job.tags.map(tag=>`<li>${esc(tag)}</li>`).join('')}</ul></div></li>`).join('')}</ol></section><section class="career-foundation" aria-label="${t("Education and life outside work")}"><div><p class="eyebrow">${t("The foundation")}</p><h2>${t("Trained in design.<br>Always learning.")}</h2><p>${t("I studied Graphic Design at Universidad Católica Luis Amigó. I’ve continued building my practice through learning in user experience and design systems, and I use AI-assisted workflows and rapid prototyping to explore and communicate ideas.")}</p></div><div><p class="eyebrow">${t("Away from the screen")}</p><h2>${t("Still curious.")}</h2><p>${t("Outside work, I’m usually reading, learning Portuguese, or working on my chess. I enjoy activities that reward patience, attention, and seeing things from another perspective.")}</p></div></section></div>${footer()}`;
+ const roles=experienceIndex.map(entry=>({company:entry.company,...entry[language]}));
+ return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("About / Lucas Escobar")}</p><h1>${t("From visual craft<br>to product thinking.")}</h1><p>${t("A foundation in graphic design. A journey through agencies, digital products, and the systems that connect them.")}</p></header><section class="about-page about-intro"><div>${image('lucas.webp',t("Portrait of Lucas Escobar"),'about-photo',false)}<p class="about-photo-note">${t("Based in Medellín, Colombia.<br>Working across teams, markets, and time zones.")}</p></div><div><p class="about-lead">${t("I’m Lucas, a Product Designer whose work has grown from websites and visual interfaces to the decisions behind complex digital products.")}</p><p>${t("My background in graphic design shaped my attention to composition, hierarchy, and detail. Agency roles at GoDigg, Wunderman Thompson Studios, and Dynamic Devs gave me experience across industries and formats — from responsive websites and campaigns to dashboards, conversational interfaces, and design systems.")}</p><p>${t("Across these roles, I’ve become increasingly interested in what sits behind the interface: defining the problem with stakeholders, making trade-offs with engineering, and designing for the scenarios that are easy to overlook.")}</p><div class="about-resume">${link(t("View my résumé"),CV)}</div></div></section><section class="career-section" aria-labelledby="career-title"><div class="career-heading"><p class="eyebrow">${t("Experience / The journey so far")}</p><h2 id="career-title">${t("Different teams.<br>A growing perspective.")}</h2></div><ol class="career-list">${roles.map((job,i)=>`<li class="career-row"><div class="career-company"><span class="index">${String(i+1).padStart(2,'0')} / ${esc(job.period)}</span><h3>${esc(job.company)}</h3><p>${esc(job.role)}</p></div><div class="career-detail"><p>${esc(job.body)}</p><p>${esc(job.skills)}</p></div></li>`).join('')}</ol></section><section class="career-foundation" aria-label="${t("Education and life outside work")}"><div><p class="eyebrow">${t("The foundation")}</p><h2>${t("Trained in design.<br>Always learning.")}</h2><p>${t("I studied Graphic Design at Universidad Católica Luis Amigó. I’ve continued building my practice through learning in user experience and design systems, and I use AI-assisted workflows and rapid prototyping to explore and communicate ideas.")}</p></div><div><p class="eyebrow">${t("Away from the screen")}</p><h2>${t("Still curious.")}</h2><p>${t("Outside work, I’m usually reading, learning Portuguese, or working on my chess. I enjoy activities that reward patience, attention, and seeing things from another perspective.")}</p></div></section></div>${footer()}`;
 }
 function contact(){return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("Contact / Open a conversation")}</p><h1>${t("What are you<br>working on?")}</h1></header><div class="contact-grid"><div class="contact-copy"><p>${t("A product that needs untangling, a team looking for a designer, or an idea worth exploring — let’s talk.")}</p>${image('lucas.webp','Lucas Escobar','portrait')}<p class="contact-location">Lucas Escobar<br>${t("Medellín, Colombia · Remote")}</p>${link(t("Find me on LinkedIn"),LINKEDIN)}</div><form id="contact-form"><label class="field"><span>${t("Your name")}</span><input name="name" autocomplete="name" placeholder="${t("What should I call you?")}" required maxlength="150"></label><label class="field"><span>${t("Email address")}</span><input name="email" type="email" autocomplete="email" placeholder="${t("you@company.com")}" required maxlength="254"></label><label class="field"><span>${t("What’s on your mind?")}</span><textarea name="message" placeholder="${t("A little about your project or opportunity…")}" required maxlength="6000"></textarea></label><button type="submit" class="button">${t("Create email draft")} <span aria-hidden="true">↗</span></button><p class="form-note">${t("Opens your email app. You review and send the message there.")}</p><p id="contact-status" class="form-status" role="status"></p></form></div></div>${footer()}`;}
 function zoomImage(name,alt,width,height){return `<button type="button" class="zoom" data-image="${esc(name)}" data-caption="${esc(alt)}" aria-label="${esc(t("Enlarge"))}: ${esc(alt)}">${image(name,alt,'',true,width,height)}</button>`;}
@@ -591,8 +565,8 @@ function localizeCase(c, locale) {
  });
  return { content: { ...c, ...copy, sections }, locale };
 }
-function renderCase(source,slug){const {content:c,locale}=localizeCase(source,language);const label=text=>locale==='en'?text:t(text);const meta=[['Role',c.responsibilities],['Product',c.product],['Platform',c.platforms],...(c.period?[['Timeline',c.period]]:[]),...(c.status?[['Status',c.status]]:[])];return `${language===locale?'':`<div class="wrap"><p class="form-note">${t('Full case study in English.')}</p></div>`}<article class="wrap" lang="${languages[locale]}"><a class="back" href="#/projects">← ${label("All projects")}</a><header class="case-head animate"><p class="eyebrow">${esc(c.eyebrow||(slug==='goodrec'?'01 / Mobile onboarding':'Holafly / B2B product design'))}</p><h1>${esc(c.title)}</h1></header><div class="case-summary"><div class="lead">${c.intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div><dl class="case-meta">${meta.map(([k,v])=>`<div><dt>${esc(label(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>${slug==='goodrec'?`<nav class="case-overview" aria-label="${label("Case study sections")}"><a href="#section-0" data-section="section-0">${esc(label("The problem"))} ↓</a><a href="#section-3" data-section="section-3">${esc(label("Returning users"))} ↓</a><a href="#section-4" data-section="section-4">${esc(label("No games nearby"))} ↓</a><a href="#section-7" data-section="section-7">${esc(label("Outcomes & validation"))} ↓</a></nav>`:''}${c.overview?`<nav class="case-overview" aria-label="${label("Case study sections")}">${c.overview.map(([label,i])=>`<a href="#section-${i}" data-section="section-${i}">${esc(label)} ↓</a>`).join('')}</nav>`:''}${c.sections.map((s,i)=>`<section class="case-row" id="section-${i}"><p class="case-label">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</p><div class="case-copy">${s.heading?`<h2>${esc(s.heading)}</h2>`:''}${s.html||''}${s.stats?`<div class="metrics">${s.stats.map(([n,t])=>`<div class="metric"><strong>${esc(n)}</strong><p>${esc(t)}</p></div>`).join('')}</div>`:''}${s.steps?`<div class="steps">${s.steps.map(([h,t])=>`<div class="step"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>`:''}</div>${s.gallery?(slug==='post-game-feedback'&&i===1?caseEvidence(s.gallery,label('View current flow screenshots')):caseGallery(s.gallery)):''}${s.evidence?caseEvidence(s.evidence,s.evidenceTitle||label('Explore supporting material')):''}${s.phones?phones(s.phones):''}${s.image?`<figure class="case-media">${zoomImage(s.image,s.imageAlt||s.label+' — Holafly B2B interface')}<figcaption>${esc(s.caption||s.label+' · Holafly B2B Center')}</figcaption></figure>`:''}${s.video?`<div class="video video-placeholder"><p>${t("Video hosted by YouTube. Loading it connects your browser to YouTube.")}</p><button type="button" class="button" data-youtube="${esc(s.video)}">${t("Load YouTube video")}</button></div>`:''}${s.note?`<p class="case-note">${esc(s.note)}</p>`:''}${slug==='goodrec'&&i===2?`<section class="case-demo" aria-labelledby="goodrec-demo-title"><div class="case-demo-heading"><h3 id="goodrec-demo-title">${esc(label("The first-time journey, in motion."))}</h3><p>${esc(label("An animated walkthrough of sign-up and initial setup."))}</p></div><iframe class="goodrec-demo-frame" title="${esc(label("GoodRec onboarding animated walkthrough"))}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="case-demo-note">${esc(label("40-second walkthrough · Press play to explore the first-time experience."))}</p></section>`:''}</section>`).join('')}<nav class="case-next" aria-label="${label("Project navigation")}"><a href="#/projects">← ${label('Selected work')}</a><a href="${slug==='goodrec'?'#/b2b-plans':'#/goodrec'}">${label(slug==='goodrec'?'Next: HBC Plans Redesign':'Explore GoodRec Onboarding')} ↗</a></nav></article>${footer()}`;}
-function gate(slug){if(genericProjects||slug==='accessibility-and-privacy'||Object.hasOwn(extraProjects,slug))return genericProjectGate(slug);const cases={'goodrec':[t("GoodRec / Password required"),'GoodRec<br>Onboarding'],'qos':[t("Holafly / Password required"),t("Holafly QoS<br>Monitoring")],'b2b-plans':[t("Holafly / Password required"),t("HBC Plans<br>Redesign")],'bulk-assignment':[t("Holafly / Password required"),t("HBC Bulk<br>Assignment")]},[label,title]=cases[slug];return `<div class="wrap"><a class="back" href="#/projects">← ${t("All projects")}</a><section class="gate animate"><span class="tag">${label}</span><h1>${title}</h1><p>${t("This case study is available with a password. Have one? You can explore the full story below.")}</p><form id="access-form" data-slug="${slug}"><label class="field"><span>${t("Case study password")}</span><input type="password" name="password" autocomplete="current-password" required placeholder="${t("Enter your password")}"></label><button type="submit" class="button">${t("Unlock case study")} <span aria-hidden="true">↗</span></button><p class="form-status error" role="alert"></p></form><div class="page-action">${link(t("Request access"),'mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')))}</div></section></div>${footer()}`;}
+function renderCase(source,slug){const {content:c,locale}=localizeCase(source,language);const label=text=>locale==='en'?text:t(text);const meta=[['Role',c.responsibilities],['Product',c.product],['Platform',c.platforms],...(c.period?[['Timeline',c.period]]:[]),...(c.status?[['Status',c.status]]:[])];return `${language===locale?'':`<div class="wrap"><p class="form-note">${t('Full case study in English.')}</p></div>`}<article class="wrap" lang="${languages[locale]}"><a class="back" href="#/projects">← ${label("All projects")}</a><header class="case-head animate"><p class="eyebrow">${esc(c.eyebrow||(workLabels[language][Number(publicProjects[slug].number)]))}</p><h1>${esc(c.title)}</h1></header><div class="case-summary"><div class="lead">${c.intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div><dl class="case-meta">${meta.map(([k,v])=>`<div><dt>${esc(label(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>${slug==='mobile-onboarding'?`<nav class="case-overview" aria-label="${label("Case study sections")}"><a href="#section-0" data-section="section-0">${esc(label("The problem"))} ↓</a><a href="#section-3" data-section="section-3">${esc(label("Returning users"))} ↓</a><a href="#section-4" data-section="section-4">${esc(label("No games nearby"))} ↓</a><a href="#section-7" data-section="section-7">${esc(label("Outcomes & validation"))} ↓</a></nav>`:''}${c.overview?`<nav class="case-overview" aria-label="${label("Case study sections")}">${c.overview.map(([label,i])=>`<a href="#section-${i}" data-section="section-${i}">${esc(label)} ↓</a>`).join('')}</nav>`:''}${c.sections.map((s,i)=>`<section class="case-row" id="section-${i}"><p class="case-label">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</p><div class="case-copy">${s.heading?`<h2>${esc(s.heading)}</h2>`:''}${s.html||''}${s.stats?`<div class="metrics">${s.stats.map(([n,t])=>`<div class="metric"><strong>${esc(n)}</strong><p>${esc(t)}</p></div>`).join('')}</div>`:''}${s.steps?`<div class="steps">${s.steps.map(([h,t])=>`<div class="step"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>`:''}</div>${s.gallery?(slug==='post-game-feedback'&&i===1?caseEvidence(s.gallery,label('View current flow screenshots')):caseGallery(s.gallery)):''}${s.evidence?caseEvidence(s.evidence,s.evidenceTitle||label('Explore supporting material')):''}${s.phones?phones(s.phones):''}${s.image?`<figure class="case-media">${zoomImage(s.image,s.imageAlt||s.label+' — Product interface')}<figcaption>${esc(s.caption||s.label+' · Product design')}</figcaption></figure>`:''}${s.video?`<div class="video video-placeholder"><p>${t("Video hosted by YouTube. Loading it connects your browser to YouTube.")}</p><button type="button" class="button" data-youtube="${esc(s.video)}">${t("Load YouTube video")}</button></div>`:''}${s.note?`<p class="case-note">${esc(s.note)}</p>`:''}${slug==='mobile-onboarding'&&i===2?`<section class="case-demo" aria-labelledby="case-walkthrough-title"><div class="case-demo-heading"><h3 id="case-walkthrough-title">${esc(label("The first-time journey, in motion."))}</h3><p>${esc(label("An animated walkthrough of sign-up and initial setup."))}</p></div><iframe class="case-walkthrough-frame" title="${esc(label("Onboarding animated walkthrough"))}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="case-demo-note">${esc(label("40-second walkthrough · Press play to explore the first-time experience."))}</p></section>`:''}</section>`).join('')}<nav class="case-next" aria-label="${label("Project navigation")}"><a href="#/projects">← ${label('Selected work')}</a><a href="${slug==='mobile-onboarding'?'#/plan-selection':'#/mobile-onboarding'}">${workLabels[language][slug==='mobile-onboarding'?3:1]} ↗</a></nav></article>${footer()}`;}
+
 function getRoute(){const hash=location.hash;if(!hash||hash==='#/')return 'home';if(!hash.startsWith('#/'))return null;const candidate=hash.slice(2).split('?')[0]||'home';return Object.hasOwn(projectIDsBySlug,candidate)?projectIDsBySlug[candidate]:candidate;}
 const cookiePanel = document.querySelector('#cookie-panel');
 let cookieOpener = null;
@@ -662,7 +636,7 @@ document.addEventListener('click', event => {
  frame.focus();
 });
 
-const titles={privacy:'Cookie notice','accessibility-and-privacy':'Mobile checkout compliance',qos:'Holafly QoS Monitoring',projects:'Selected work',about:'About',contact:'Let’s talk',goodrec:'GoodRec Onboarding','b2b-plans':'HBC Plans Redesign','bulk-assignment':'HBC Bulk Assignment'};
+const titles={privacy:'Cookie notice',projects:'Selected work',about:'About',contact:'Let’s talk'};
 // Only the public landing pages have search metadata. Never derive it from a decrypted case.
 const canonical = document.createElement('link');
 canonical.rel = 'canonical';
@@ -684,7 +658,7 @@ function updateSearchMetadata(){
   document.title = t(Object.hasOwn(titles,route)?titles[route]:'Page not found')+' — Lucas Escobar';
  }
 }
-function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(genericProjects&&Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='projects'?listing():route==='about'?about():route==='contact'?contact():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?gate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;document.body.classList.toggle("editorial-page",!!root.querySelector(".editorial"));PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
+function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='projects'?listing():route==='about'?about():route==='contact'?contact():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?genericProjectGate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;document.body.classList.toggle("editorial-page",!!root.querySelector(".editorial"));PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
 async function unlock(form){const slug=form.dataset.slug,input=form.elements.password,btn=form.querySelector('button'),err=form.querySelector('[role=alert]');btn.disabled=true;btn.textContent=t("Opening…");err.textContent='';try{if(!window.crypto?.subtle)throw new Error('unavailable');const bytes=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const cfg=DATA.encrypted,c=cfg.cases[slug],mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(cfg.salt),iterations:cfg.iterations,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(c.iv)},key,bytes(c.cipher));try{await PrivateMedia.open(key);}catch{throw Error('media');}unlocked[slug]=JSON.parse(new TextDecoder().decode(plain));input.value='';window.PORTFOLIO_ANALYTICS?.unlock(slug);if(route===slug)render(true);}catch(e){if(form.isConnected){err.textContent=e.message==='media'?t('Could not load the protected files. Please try again.'):e.message==='unavailable'?t("Please open this portfolio using HTTPS to unlock the case study."):t("That password didn’t match. Please try again.");input.value='';input.focus();}}finally{if(form.isConnected){btn.disabled=false;btn.innerHTML=`${t('Unlock case study')} <span aria-hidden="true">↗</span>`;}}}
 document.addEventListener('submit',e=>{if(e.target.id==='access-form'){e.preventDefault();unlock(e.target);}if(e.target.id==='contact-form'){e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')).trim(),msg=String(f.get('message')).trim();if(!name||!msg){document.querySelector('#contact-status').textContent=t("Please add your name and a short message.");return;}window.PORTFOLIO_ANALYTICS?.contactDraft();location.href='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t("Portfolio enquiry from ")+name)+'&body='+encodeURIComponent(t("Name: ")+name+'\n'+t('Email: ')+f.get('email')+'\n\n'+msg);document.querySelector('#contact-status').textContent=t("Your email app should open with a draft. If it doesn’t, email hello@lucasescobar.me directly.");}});
 document.addEventListener('click',e=>{const section=e.target.closest('[data-section]');if(section){e.preventDefault();const target=document.getElementById(section.dataset.section);target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});target.tabIndex=-1;target.focus({preventScroll:true});return;}const skip=e.target.closest('.skip');if(skip){e.preventDefault();root.focus();root.scrollIntoView();return;}const zoom=e.target.closest('[data-image]');if(zoom){const preview=zoom.querySelector('img');if(!preview?.getAttribute('src'))return;lightbox.querySelector('img').src=preview.src;lightbox.querySelector('img').alt=zoom.dataset.caption;lightbox.querySelector('p').textContent=zoom.dataset.caption;lightbox.showModal();document.body.classList.add('modal-open');}});

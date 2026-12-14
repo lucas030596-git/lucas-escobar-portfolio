@@ -36,7 +36,7 @@ async function embedMedia(draft, folder) {
 function validatePublic(p,id,data) {
   assert(p&&typeof p==='object'&&!Array.isArray(p),'Missing public metadata');
   assert(Object.keys(p).every(k=>['slug','title','category','kind','translations'].includes(k)),'Unexpected public metadata field');
-  const reserved=['home','projects','about','contact','privacy','goodrec','qos','b2b-plans','bulk-assignment','accessibility-and-privacy','mobile-onboarding','network-monitoring','plan-selection','bulk-workflows'];
+  const reserved=['home','projects','about','contact','privacy','accessibility-and-privacy','mobile-onboarding','network-monitoring','plan-selection','bulk-workflows'];
   const used=new Set([...reserved,...Object.keys(data.encrypted.cases),...Object.keys(data.openCases??{}),...Object.values(data.publicCases??{}).map(x=>x.slug)]);
   assert(!used.has(id)&&!used.has(p.slug),'ID or slug already reserved');
   assert(typeof p.slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)&&p.slug.length<=70,'Invalid public slug');

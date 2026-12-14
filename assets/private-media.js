@@ -83,13 +83,17 @@ window.PrivateMedia=(()=>{
     if(!signal.aborted&&el.href.startsWith('blob:'))el.click();
    },{signal});
   }
-  const frame=article.querySelector('.goodrec-demo-frame');
+  const frame=article.querySelector('.case-walkthrough-frame');
   if(frame){
    window.addEventListener('message',async e=>{
     if(e.source!==frame.contentWindow||e.data!=='demo-ready'||!e.ports[0])return;
     const port=e.ports[0];
     try {
-     const file=name=>bytes('goodrec-demo/'+name);
+     // Resolve the original directory only from the authenticated, decrypted manifest.
+     const entries=Object.keys(catalog).filter(path=>path.endsWith('-demo/index.html'));
+     if(entries.length!==1)throw Error('Missing or ambiguous demo');
+     const directory=entries[0].slice(0,-'index.html'.length);
+     const file=name=>bytes(directory+name);
      const [html,css,js,...images]=await Promise.all(['index.html','player.css','player.js',...Array.from({length:7},(_,i)=>'image-'+(i+1)+'.webp')].map(file));
      if(!signal.aborted)port.postMessage({html:decoder.decode(html),css:decoder.decode(css),js:decoder.decode(js),images},images);
     }catch{if(!signal.aborted)frame.dataset.failed='true';}
