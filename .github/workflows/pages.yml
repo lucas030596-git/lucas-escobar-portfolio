@@ -46,6 +46,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/portfolio"
           cp -R .nojekyll index.html robots.txt sitemap.xml favicon.svg styles.css app.js analytics.js portfolio-config.js translations.js content.js assets "$RUNNER_TEMP/portfolio/"
+          node scripts/home-redirects.mjs "$RUNNER_TEMP/portfolio"
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:

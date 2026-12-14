@@ -56,6 +56,7 @@ const previewCopy = {
 function editorialFooter(){
  return `<footer class="editorial-end"><a href="#/">↑ Lucas Escobar</a><a href="#/privacy">${t('Cookie notice')}</a><button data-cookie="open">${t('Cookie choices')}</button></footer>`;
 }
+function backLabel(){return {es:'Volver a proyectos',en:'Back to work',pt:'Voltar aos projetos'}[language];}
 function publicPreview(slug){
  const project=publicProjects[slug], i=Number(project.number)-1;
  const [full,why,need,more,thinking]=previewCopy[language].labels;
@@ -65,7 +66,7 @@ function publicPreview(slug){
  const next=order[(i+1)%order.length];
  const request='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t('Portfolio case study access')+' — '+labels[i+1]);
  return `<div class="editorial preview" data-case="${project.slug}">
-  <div class="preview-line"><a href="#/projects">← ${labels[0]}</a><span>${project.number} / 06</span></div>
+  <div class="preview-line"><a href="#/projects">← ${backLabel()}</a><span>${project.number} / 06</span></div>
   <div class="preview-grid">
    <div class="preview-copy"><p class="preview-topic">${labels[i+1]}</p><h1>${question}</h1>
     <p>${intro}</p><h2>${thinking}</h2><p>${lens}</p></div>
@@ -120,10 +121,7 @@ function updateLanguage(){
  languageLinks.setAttribute('aria-label',t('Language'));
  document.querySelector('.skip').textContent=t('Skip to content');
  document.querySelector('.brand').setAttribute('aria-label',t('Lucas Escobar home'));
- document.querySelector('.nav nav').setAttribute('aria-label',t('Main navigation'));
- document.querySelectorAll('[data-nav-label]').forEach(label=>{
-  label.textContent=t(label.dataset.navLabel);
- });
+
 }
 const root=document.querySelector('main');
 // The router restores a scene, not the previous document's pixel offset.
@@ -161,7 +159,7 @@ function genericCover(kind,featured=false){
  return `<div class="${featured?'generic-featured-art':'project-image generic-cover'} generic-${kind}" aria-hidden="true"><div class="generic-cover-grid"></div>${motifs[kind]}</div>`;
 }
 function extraProjectCards(exclude=[]){return Object.entries(extraProjects).filter(([id])=>!exclude.includes(id)).map(([id,p])=>`<a class="project" href="${publicProjectHref(id)}" aria-label="${esc(t('Explore case study'))}: ${extraProjectText(p,'title')}" aria-describedby="project-access-${id}">${genericCover(p.kind)}<div class="project-info"><div><h3>${extraProjectText(p,'title')}</h3><p>${extraProjectText(p,'category')}</p></div><span class="arrow" aria-hidden="true">↗</span></div><span class="locked" id="project-access-${id}">${t(Object.hasOwn(openCases,id)?'Case study':'Password required · Case study')} ${p.number}</span></a>`).join('');}
-function workIndex(standalone = false) {
+function workIndex() {
  const labels = workLabels[language];
  const ids = window.PORTFOLIO_CONFIG.caseRoutes;
  const card = id => {
@@ -171,13 +169,13 @@ function workIndex(standalone = false) {
   return `<a class="folio-card${featured?' folio-large':''}" href="${publicProjectHref(id)}"
     aria-describedby="project-access-${id}" data-case="${project.slug}">
     <span>${title}</span><span aria-hidden="true">↗</span>
-    <img src="assets/work/${project.slug}.svg" alt="" loading="lazy" width="${featured?570:254}" height="${featured?358:169}">
+    <img src="assets/work/${project.slug}.svg?v=motion" alt="" loading="lazy" width="${featured?570:254}" height="${featured?358:169}">
     <span class="folio-access" id="project-access-${id}">${previewCopy[language].labels[5]} ${project.number}</span>
   </a>`;
  };
  const spread = second => {
   const key = second ? 'more-work' : 'selected-work';
-  const heading = standalone && !second ? 'h1' : 'h2';
+  const heading = 'h2';
   const list = second ? [ids[5],ids[3],ids[4]] : ids.slice(0,3);
   const next = second ? 'approach' : 'more-work';
   return `<section class="folio-spread" id="${key}" aria-labelledby="${key}-title" tabindex="-1">
@@ -189,11 +187,11 @@ function workIndex(standalone = false) {
     <div class="folio-actions">
       <span>${labels[9]}</span>
       <a href="mailto:hello@lucasescobar.me?subject=${encodeURIComponent(t('Portfolio case study access'))}">${labels[10]} ↗</a>
-      ${second && standalone ? '' : `<button data-section="${next}">${labels[second?8:7]} ↓</button>`}
+      <button data-section="${next}">${labels[second?8:7]} ↓</button>
     </div>
   </section>`;
  };
- return `<div class="folio${standalone?' folio-page':''}">${spread(false)}${spread(true)}
+ return `<div class="folio">${spread(false)}${spread(true)}
    ${publicProjectNote()}${Object.keys(publicProjects).length>ids.length ? '<div class="projects-grid">'+extraProjectCards(['post-game-feedback'])+'</div>' : ''}
  </div>`;
 }
@@ -539,12 +537,6 @@ function contactScene() {
  </section>`;
 }
 function home(){return Petalo.html(language)+workIndex()+thinkingScenes()+Bio.html(language)+contactScene();}
-function listing(){return workIndex(true)+footer();}
-function about(){
- const roles=experienceIndex.map(entry=>({company:entry.company,...entry[language]}));
- return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("About / Lucas Escobar")}</p><h1>${t("From visual craft<br>to product thinking.")}</h1><p>${t("A foundation in graphic design. A journey through agencies, digital products, and the systems that connect them.")}</p></header><section class="about-page about-intro"><div>${image('lucas.webp',t("Portrait of Lucas Escobar"),'about-photo',false)}<p class="about-photo-note">${t("Based in Medellín, Colombia.<br>Working across teams, markets, and time zones.")}</p></div><div><p class="about-lead">${t("I’m Lucas, a Product Designer whose work has grown from websites and visual interfaces to the decisions behind complex digital products.")}</p><p>${t("My background in graphic design shaped my attention to composition, hierarchy, and detail. Agency roles at GoDigg, Wunderman Thompson Studios, and Dynamic Devs gave me experience across industries and formats — from responsive websites and campaigns to dashboards, conversational interfaces, and design systems.")}</p><p>${t("Across these roles, I’ve become increasingly interested in what sits behind the interface: defining the problem with stakeholders, making trade-offs with engineering, and designing for the scenarios that are easy to overlook.")}</p><div class="about-resume">${link(t("View my résumé"),CV)}</div></div></section><section class="career-section" aria-labelledby="career-title"><div class="career-heading"><p class="eyebrow">${t("Experience / The journey so far")}</p><h2 id="career-title">${t("Different teams.<br>A growing perspective.")}</h2></div><ol class="career-list">${roles.map((job,i)=>`<li class="career-row"><div class="career-company"><span class="index">${String(i+1).padStart(2,'0')} / ${esc(job.period)}</span><h3>${esc(job.company)}</h3><p>${esc(job.role)}</p></div><div class="career-detail"><p>${esc(job.body)}</p><p>${esc(job.skills)}</p></div></li>`).join('')}</ol></section><section class="career-foundation" aria-label="${t("Education and life outside work")}"><div><p class="eyebrow">${t("The foundation")}</p><h2>${t("Trained in design.<br>Always learning.")}</h2><p>${t("I studied Graphic Design at Universidad Católica Luis Amigó. I’ve continued building my practice through learning in user experience and design systems, and I use AI-assisted workflows and rapid prototyping to explore and communicate ideas.")}</p></div><div><p class="eyebrow">${t("Away from the screen")}</p><h2>${t("Still curious.")}</h2><p>${t("Outside work, I’m usually reading, learning Portuguese, or working on my chess. I enjoy activities that reward patience, attention, and seeing things from another perspective.")}</p></div></section></div>${footer()}`;
-}
-function contact(){return `<div class="wrap"><header class="page-heading animate"><p class="eyebrow">${t("Contact / Open a conversation")}</p><h1>${t("What are you<br>working on?")}</h1></header><div class="contact-grid"><div class="contact-copy"><p>${t("A product that needs untangling, a team looking for a designer, or an idea worth exploring — let’s talk.")}</p>${image('lucas.webp','Lucas Escobar','portrait')}<p class="contact-location">Lucas Escobar<br>${t("Medellín, Colombia · Remote")}</p>${link(t("Find me on LinkedIn"),LINKEDIN)}</div><form id="contact-form"><label class="field"><span>${t("Your name")}</span><input name="name" autocomplete="name" placeholder="${t("What should I call you?")}" required maxlength="150"></label><label class="field"><span>${t("Email address")}</span><input name="email" type="email" autocomplete="email" placeholder="${t("you@company.com")}" required maxlength="254"></label><label class="field"><span>${t("What’s on your mind?")}</span><textarea name="message" placeholder="${t("A little about your project or opportunity…")}" required maxlength="6000"></textarea></label><button type="submit" class="button">${t("Create email draft")} <span aria-hidden="true">↗</span></button><p class="form-note">${t("Opens your email app. You review and send the message there.")}</p><p id="contact-status" class="form-status" role="status"></p></form></div></div>${footer()}`;}
 function zoomImage(name,alt,width,height){return `<button type="button" class="zoom" data-image="${esc(name)}" data-caption="${esc(alt)}" aria-label="${esc(t("Enlarge"))}: ${esc(alt)}">${image(name,alt,'',true,width,height)}</button>`;}
 function phones(items){return `<div class="phone-gallery" role="region" aria-label="Project screens; swipe to explore on mobile" tabindex="0">${items.map(([key,caption])=>`<figure>${zoomImage(DATA.images[key],caption)}<figcaption>${esc(caption)}</figcaption></figure>`).join('')}</div>`;}
 function caseGallery(items){return `<div class="case-gallery ${items.length===1?'single':''}">${items.map(item=>`<figure>${item.label?`<p class="index case-frame-label">${esc(item.label)}</p>`:""}${zoomImage(item.image,item.alt||item.caption,item.width,item.height)}<figcaption><span>${esc(item.caption)}</span>${item.source?`<a class="source-download" href="#" data-private="${esc(item.source)}" download>${t("Download source PDF")} ↗</a>`:''}</figcaption></figure>`).join('')}</div>`;}
@@ -565,7 +557,7 @@ function localizeCase(c, locale) {
  });
  return { content: { ...c, ...copy, sections }, locale };
 }
-function renderCase(source,slug){const {content:c,locale}=localizeCase(source,language);const label=text=>locale==='en'?text:t(text);const meta=[['Role',c.responsibilities],['Product',c.product],['Platform',c.platforms],...(c.period?[['Timeline',c.period]]:[]),...(c.status?[['Status',c.status]]:[])];return `${language===locale?'':`<div class="wrap"><p class="form-note">${t('Full case study in English.')}</p></div>`}<article class="wrap" lang="${languages[locale]}"><a class="back" href="#/projects">← ${label("All projects")}</a><header class="case-head animate"><p class="eyebrow">${esc(c.eyebrow||(workLabels[language][Number(publicProjects[slug].number)]))}</p><h1>${esc(c.title)}</h1></header><div class="case-summary"><div class="lead">${c.intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div><dl class="case-meta">${meta.map(([k,v])=>`<div><dt>${esc(label(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>${slug==='mobile-onboarding'?`<nav class="case-overview" aria-label="${label("Case study sections")}"><a href="#section-0" data-section="section-0">${esc(label("The problem"))} ↓</a><a href="#section-3" data-section="section-3">${esc(label("Returning users"))} ↓</a><a href="#section-4" data-section="section-4">${esc(label("No games nearby"))} ↓</a><a href="#section-7" data-section="section-7">${esc(label("Outcomes & validation"))} ↓</a></nav>`:''}${c.overview?`<nav class="case-overview" aria-label="${label("Case study sections")}">${c.overview.map(([label,i])=>`<a href="#section-${i}" data-section="section-${i}">${esc(label)} ↓</a>`).join('')}</nav>`:''}${c.sections.map((s,i)=>`<section class="case-row" id="section-${i}"><p class="case-label">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</p><div class="case-copy">${s.heading?`<h2>${esc(s.heading)}</h2>`:''}${s.html||''}${s.stats?`<div class="metrics">${s.stats.map(([n,t])=>`<div class="metric"><strong>${esc(n)}</strong><p>${esc(t)}</p></div>`).join('')}</div>`:''}${s.steps?`<div class="steps">${s.steps.map(([h,t])=>`<div class="step"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>`:''}</div>${s.gallery?(slug==='post-game-feedback'&&i===1?caseEvidence(s.gallery,label('View current flow screenshots')):caseGallery(s.gallery)):''}${s.evidence?caseEvidence(s.evidence,s.evidenceTitle||label('Explore supporting material')):''}${s.phones?phones(s.phones):''}${s.image?`<figure class="case-media">${zoomImage(s.image,s.imageAlt||s.label+' — Product interface')}<figcaption>${esc(s.caption||s.label+' · Product design')}</figcaption></figure>`:''}${s.video?`<div class="video video-placeholder"><p>${t("Video hosted by YouTube. Loading it connects your browser to YouTube.")}</p><button type="button" class="button" data-youtube="${esc(s.video)}">${t("Load YouTube video")}</button></div>`:''}${s.note?`<p class="case-note">${esc(s.note)}</p>`:''}${slug==='mobile-onboarding'&&i===2?`<section class="case-demo" aria-labelledby="case-walkthrough-title"><div class="case-demo-heading"><h3 id="case-walkthrough-title">${esc(label("The first-time journey, in motion."))}</h3><p>${esc(label("An animated walkthrough of sign-up and initial setup."))}</p></div><iframe class="case-walkthrough-frame" title="${esc(label("Onboarding animated walkthrough"))}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="case-demo-note">${esc(label("40-second walkthrough · Press play to explore the first-time experience."))}</p></section>`:''}</section>`).join('')}<nav class="case-next" aria-label="${label("Project navigation")}"><a href="#/projects">← ${label('Selected work')}</a><a href="${slug==='mobile-onboarding'?'#/plan-selection':'#/mobile-onboarding'}">${workLabels[language][slug==='mobile-onboarding'?3:1]} ↗</a></nav></article>${footer()}`;}
+function renderCase(source,slug){const {content:c,locale}=localizeCase(source,language);const label=text=>locale==='en'?text:t(text);const meta=[['Role',c.responsibilities],['Product',c.product],['Platform',c.platforms],...(c.period?[['Timeline',c.period]]:[]),...(c.status?[['Status',c.status]]:[])];return `${language===locale?'':`<div class="wrap"><p class="form-note">${t('Full case study in English.')}</p></div>`}<article class="wrap" lang="${languages[locale]}"><a class="back" href="#/projects">← ${backLabel()}</a><header class="case-head animate"><p class="eyebrow">${esc(c.eyebrow||(workLabels[language][Number(publicProjects[slug].number)]))}</p><h1>${esc(c.title)}</h1></header><div class="case-summary"><div class="lead">${c.intro.map(p=>`<p>${esc(p)}</p>`).join('')}</div><dl class="case-meta">${meta.map(([k,v])=>`<div><dt>${esc(label(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>${slug==='mobile-onboarding'?`<nav class="case-overview" aria-label="${label("Case study sections")}"><a href="#section-0" data-section="section-0">${esc(label("The problem"))} ↓</a><a href="#section-3" data-section="section-3">${esc(label("Returning users"))} ↓</a><a href="#section-4" data-section="section-4">${esc(label("No games nearby"))} ↓</a><a href="#section-7" data-section="section-7">${esc(label("Outcomes & validation"))} ↓</a></nav>`:''}${c.overview?`<nav class="case-overview" aria-label="${label("Case study sections")}">${c.overview.map(([label,i])=>`<a href="#section-${i}" data-section="section-${i}">${esc(label)} ↓</a>`).join('')}</nav>`:''}${c.sections.map((s,i)=>`<section class="case-row" id="section-${i}"><p class="case-label">${String(i+1).padStart(2,'0')} / ${esc(s.label)}</p><div class="case-copy">${s.heading?`<h2>${esc(s.heading)}</h2>`:''}${s.html||''}${s.stats?`<div class="metrics">${s.stats.map(([n,t])=>`<div class="metric"><strong>${esc(n)}</strong><p>${esc(t)}</p></div>`).join('')}</div>`:''}${s.steps?`<div class="steps">${s.steps.map(([h,t])=>`<div class="step"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>`:''}</div>${s.gallery?(slug==='post-game-feedback'&&i===1?caseEvidence(s.gallery,label('View current flow screenshots')):caseGallery(s.gallery)):''}${s.evidence?caseEvidence(s.evidence,s.evidenceTitle||label('Explore supporting material')):''}${s.phones?phones(s.phones):''}${s.image?`<figure class="case-media">${zoomImage(s.image,s.imageAlt||s.label+' — Product interface')}<figcaption>${esc(s.caption||s.label+' · Product design')}</figcaption></figure>`:''}${s.video?`<div class="video video-placeholder"><p>${t("Video hosted by YouTube. Loading it connects your browser to YouTube.")}</p><button type="button" class="button" data-youtube="${esc(s.video)}">${t("Load YouTube video")}</button></div>`:''}${s.note?`<p class="case-note">${esc(s.note)}</p>`:''}${slug==='mobile-onboarding'&&i===2?`<section class="case-demo" aria-labelledby="case-walkthrough-title"><div class="case-demo-heading"><h3 id="case-walkthrough-title">${esc(label("The first-time journey, in motion."))}</h3><p>${esc(label("An animated walkthrough of sign-up and initial setup."))}</p></div><iframe class="case-walkthrough-frame" title="${esc(label("Onboarding animated walkthrough"))}" loading="lazy" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><p class="case-demo-note">${esc(label("40-second walkthrough · Press play to explore the first-time experience."))}</p></section>`:''}</section>`).join('')}<nav class="case-next" aria-label="${label("Project navigation")}"><a href="#/projects">← ${backLabel()}</a><a href="${slug==='mobile-onboarding'?'#/plan-selection':'#/mobile-onboarding'}">${workLabels[language][slug==='mobile-onboarding'?3:1]} ↗</a></nav></article>${footer()}`;}
 
 function getRoute(){const hash=location.hash;if(!hash||hash==='#/')return 'home';if(!hash.startsWith('#/'))return null;const candidate=hash.slice(2).split('?')[0]||'home';return Object.hasOwn(projectIDsBySlug,candidate)?projectIDsBySlug[candidate]:candidate;}
 const cookiePanel = document.querySelector('#cookie-panel');
@@ -658,50 +650,144 @@ function updateSearchMetadata(){
   document.title = t(Object.hasOwn(titles,route)?titles[route]:'Page not found')+' — Lucas Escobar';
  }
 }
-function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='projects'?listing():route==='about'?about():route==='contact'?contact():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?genericProjectGate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;document.body.classList.toggle("editorial-page",!!root.querySelector(".editorial"));PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
+function render(focus=false, keepPosition=false){const startY=keepPosition?window.scrollY:0;updateLanguageLinks();const next=getRoute();if(next===null)return;route=next;if(Object.hasOwn(publicProjects,route)&&location.hash!==publicProjectHref(route)){history.replaceState(null,'',location.pathname+location.search+publicProjectHref(route));}if(lightbox.open)lightbox.close();PrivateMedia.release();lightbox.querySelector("img").removeAttribute("src");updateSearchMetadata();root.innerHTML=route==='home'?home():route==='privacy'?cookieNotice():Object.hasOwn(openCases,route)?renderCase(openCases[route],route):unlocked[route]?renderCase(unlocked[route],route):Object.hasOwn(DATA.encrypted.cases,route)?genericProjectGate(route):`<div class="wrap"><header class="page-heading"><p class="eyebrow">${t("404 / A different path")}</p><h1>${t("This page isn’t here.")}</h1><p>${t("Let’s get you back to the work.")}</p><div class="page-action">${link(t("Explore my projects"),'#/projects')}</div></header></div>${footer()}`;document.body.classList.toggle("editorial-page",!!root.querySelector(".editorial"));PrivateMedia.mount(root.querySelector("article"));normalizeProjectLinks();updateLanguageLinks();updateCookiePanel();window.scrollTo({top:startY,behavior:'instant'});Petalo.mount(language,startY);if(focus)root.focus({preventScroll:true});window.PORTFOLIO_ANALYTICS?.view(route,language,Boolean(unlocked[route]));}
 async function unlock(form){const slug=form.dataset.slug,input=form.elements.password,btn=form.querySelector('button'),err=form.querySelector('[role=alert]');btn.disabled=true;btn.textContent=t("Opening…");err.textContent='';try{if(!window.crypto?.subtle)throw new Error('unavailable');const bytes=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const cfg=DATA.encrypted,c=cfg.cases[slug],mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(cfg.salt),iterations:cfg.iterations,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(c.iv)},key,bytes(c.cipher));try{await PrivateMedia.open(key);}catch{throw Error('media');}unlocked[slug]=JSON.parse(new TextDecoder().decode(plain));input.value='';window.PORTFOLIO_ANALYTICS?.unlock(slug);if(route===slug)render(true);}catch(e){if(form.isConnected){err.textContent=e.message==='media'?t('Could not load the protected files. Please try again.'):e.message==='unavailable'?t("Please open this portfolio using HTTPS to unlock the case study."):t("That password didn’t match. Please try again.");input.value='';input.focus();}}finally{if(form.isConnected){btn.disabled=false;btn.innerHTML=`${t('Unlock case study')} <span aria-hidden="true">↗</span>`;}}}
-document.addEventListener('submit',e=>{if(e.target.id==='access-form'){e.preventDefault();unlock(e.target);}if(e.target.id==='contact-form'){e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')).trim(),msg=String(f.get('message')).trim();if(!name||!msg){document.querySelector('#contact-status').textContent=t("Please add your name and a short message.");return;}window.PORTFOLIO_ANALYTICS?.contactDraft();location.href='mailto:hello@lucasescobar.me?subject='+encodeURIComponent(t("Portfolio enquiry from ")+name)+'&body='+encodeURIComponent(t("Name: ")+name+'\n'+t('Email: ')+f.get('email')+'\n\n'+msg);document.querySelector('#contact-status').textContent=t("Your email app should open with a draft. If it doesn’t, email hello@lucasescobar.me directly.");}});
+document.addEventListener('submit',e=>{if(e.target.id==='access-form'){e.preventDefault();unlock(e.target);}});
 document.addEventListener('click',e=>{const section=e.target.closest('[data-section]');if(section){e.preventDefault();const target=document.getElementById(section.dataset.section);target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});target.tabIndex=-1;target.focus({preventScroll:true});return;}const skip=e.target.closest('.skip');if(skip){e.preventDefault();root.focus();root.scrollIntoView();return;}const zoom=e.target.closest('[data-image]');if(zoom){const preview=zoom.querySelector('img');if(!preview?.getAttribute('src'))return;lightbox.querySelector('img').src=preview.src;lightbox.querySelector('img').alt=zoom.dataset.caption;lightbox.querySelector('p').textContent=zoom.dataset.caption;lightbox.showModal();document.body.classList.add('modal-open');}});
 lightbox.querySelector('.close').addEventListener('click',()=>lightbox.close());lightbox.addEventListener('close',()=>document.body.classList.remove('modal-open'));lightbox.addEventListener('click',e=>{if(e.target===lightbox){const r=lightbox.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)lightbox.close();}});
+// Keep a public card ID on the history entry, never case contents or credentials.
+const homeSections = {work:'selected-work', projects:'selected-work', about:'bio', contact:'connect'};
+const caseRoutes = window.PORTFOLIO_CONFIG.caseRoutes;
+const cardFor = id => caseRoutes.includes(id) ? root.querySelector('.folio-card[data-case="'+id+'"]') : null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let stopFlight, returningLanguage;
+
+function animateCard(card, returning, reveal) {
+ const original=card.querySelector('img');
+ if(reducedMotion.matches || !card.animate || !original.complete || !original.naturalWidth) return reveal();
+ const box=card.getBoundingClientRect(), art=original.getBoundingClientRect();
+ const layer=document.createElement('div');
+ layer.className='case-flight';
+ layer.setAttribute('aria-hidden','true');
+ const sheet=document.createElement('div'), image=original.cloneNode();
+ sheet.style.backgroundColor=getComputedStyle(card).backgroundColor;
+ layer.append(sheet,image);
+ document.body.append(layer);
+ const width=layer.clientWidth, height=layer.clientHeight;
+ const ratio=original.naturalWidth/original.naturalHeight;
+ const padding=parseFloat(getComputedStyle(original).paddingTop);
+ const startWidth=Math.min(art.width,(art.height-padding)*ratio);
+ const endWidth=Math.min(width*.96,height*.8*ratio,Math.max(820,startWidth*1.24));
+ image.style.width=endWidth+'px';
+ image.style.height=endWidth/ratio+'px';
+ const move=(x,y,sx,sy=sx)=>'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')';
+ const timing={duration:returning?400:460,easing:'cubic-bezier(.55,0,.18,1)',fill:'both',direction:returning?'reverse':'normal'};
+ const backdrop=sheet.animate([
+  {transform:move(box.left,box.top,box.width/width,box.height/height)},
+  {transform:'none'}
+ ],timing);
+ image.animate([
+  {transform:move(art.left+art.width/2,art.top+(art.height+padding)/2,startWidth/endWidth)},
+  {transform:move(width/2,height/2,1)}
+ ],timing);
+ const abort=new AbortController();
+ let pending=!returning;
+ const finish=()=>{
+  abort.abort();
+  layer.remove();
+  stopFlight=null;
+ };
+ const settle=()=>{
+  const open=pending;
+  pending=false;
+  finish();
+  if(open)reveal();
+ };
+ stopFlight=finish;
+ for(const type of ['keydown','wheel','touchstart','pointerdown','orientationchange']){
+  window.addEventListener(type,settle,{once:true,passive:true,signal:abort.signal});
+ }
+ reducedMotion.addEventListener('change',settle,{signal:abort.signal});
+ backdrop.onfinish=()=>{
+  if(abort.signal.aborted)return;
+  if(pending){pending=false;reveal();}
+  layer.animate([{opacity:1},{opacity:0}],{duration:returning?100:185,fill:'both'}).onfinish=finish;
+ };
+}
+
+function showRoute(focus=true){
+ stopFlight?.();
+ const from=route;
+ const requested=getRoute();
+ if(requested===null)return;
+ const section=Object.hasOwn(homeSections,requested)?homeSections[requested]:null;
+ if(section){
+  const id=section==='selected-work' && caseRoutes.includes(from)?from:null;
+  history.replaceState({section,workReturn:id},'',location.pathname+location.search+'#/');
+ }
+ if(returningLanguage){
+  history.replaceState(history.state,'',languageURL(returningLanguage));
+  returningLanguage=null;
+ }
+ language=getLanguage();
+ updateLanguage();
+ render(focus);
+ if(route!=='home')return;
+ const card=cardFor(history.state?.workReturn);
+ if(card){
+  Petalo.restore(card.closest('.folio-spread').id);
+  card.focus({preventScroll:true});
+  if(caseRoutes.includes(from))animateCard(card,true,()=>{});
+ }else if(history.state?.section)Petalo.restore(history.state.section);
+}
+
 languageLinks.addEventListener('click',event=>{
  const link=event.target.closest('[data-language]');
  if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  if(link.dataset.language===language)return;
- history.pushState(null,'',link.href);
- const contactForm=document.querySelector('#contact-form');
+ history.replaceState(history.state,'',link.href);
  language=getLanguage();
  updateLanguage();
- render(false,route===getRoute() && (route==='home'||route==='projects'));
- if(contactForm){
-  const newForm=document.querySelector('#contact-form');
-  for(const field of ['name','email','message'])newForm.elements[field].value=contactForm.elements[field].value;
- }
+ render(false,route==='home');
 });
-window.addEventListener('popstate',()=>{
- const nextLanguage=getLanguage();
- if(nextLanguage===language)return;
- language=nextLanguage;
- updateLanguage();
- render(false,route===getRoute() && (route==='home'||route==='projects'));
-});
-// Save only the public slug and viewport offset in this history entry.
+
 document.addEventListener('click',event=>{
- const card=event.target.closest('.folio-card');
- if(!card || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
- const workReturn={slug:card.dataset.case,top:card.getBoundingClientRect().top};
- history.replaceState({...history.state,workReturn},'');
+ const link=event.target.closest('a[href^="#/"]');
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ const id=link.hash.slice(2);
+ const saved=history.state;
+ if(id==='projects' && caseRoutes.includes(route) && saved?.depth){
+  event.preventDefault();
+  if(returningLanguage)return;
+  returningLanguage=language;
+  history.go(-saved.depth);
+  return;
+ }
+ if(!caseRoutes.includes(id))return;
+ const card=link.closest('.folio-card');
+ if(!card && !caseRoutes.includes(route))return;
+ event.preventDefault();
+ const open=()=>{
+  if(card)history.replaceState({workReturn:id},'');
+  const depth=card?1:saved?.depth?saved.depth+1:0;
+  history.pushState({depth},'',link.href);
+  render(true);
+ };
+ if(card)animateCard(card,false,open);
+ else open();
 });
-window.addEventListener('hashchange',()=>{
- render(true);
- const saved=history.state?.workReturn;
- if(!saved || !['home','projects'].includes(route))return;
- const card=Array.from(root.querySelectorAll('.folio-card')).find(el=>el.dataset.case===saved.slug);
- if(!card)return;
- if(route==='home')Petalo.restore(card);
- else window.scrollBy({top:card.getBoundingClientRect().top-saved.top,behavior:'instant'});
- card.focus({preventScroll:true});
+// Traversing to a different language changes the query as well as the hash.
+// A browser may skip hashchange entirely for that history traversal.
+let renderedURL;
+window.addEventListener('popstate',()=>{
+ renderedURL=null;
+ if(getLanguage()===language)return;
+ renderedURL=location.href;
+ showRoute();
 });
-const workCount=document.querySelector('[data-nav="projects"] sup');if(workCount)workCount.textContent=String(Object.keys(publicProjects).length).padStart(2,'0');
-updateLanguage();
-render();
+window.addEventListener('hashchange',event=>{
+ if(event.newURL!==renderedURL)showRoute();
+ renderedURL=null;
+});
+showRoute(false);

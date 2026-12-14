@@ -50,7 +50,7 @@ window.Petalo = (() => {
     </section>`;
   }
 
-  let dispose, restoreCard;
+  let dispose, restorePanel;
   let opened = false;
   const clamp = x => Math.max(0, Math.min(1, x));
   // All three petals share a spine. Only the outer curves grow.
@@ -62,7 +62,7 @@ window.Petalo = (() => {
   }
   function mount(lang, startY = 0) {
     const previous = dispose?.();
-    restoreCard = null;
+    restorePanel = null;
     const scene = document.querySelector('.petalo');
     document.body.classList.toggle('petalo-home', !!scene);
     if (!scene) return;
@@ -179,7 +179,15 @@ window.Petalo = (() => {
         paint();
         if (focus) panels[index].focus({preventScroll:true});
       }
-      restoreCard = el => visit(panels.indexOf(el.closest('.folio-spread')),false);
+      restorePanel = id => {
+        const index=panels.findIndex(panel=>panel.id===id);
+        if(index<1)return;
+        // A restored spread must be at its final geometry before measuring the artwork.
+        visit(index);
+        const panel=panels[index];
+        panel.classList.remove('deck-built');
+        panel.getAnimations().forEach(animation=>animation.finish());
+      };
       stage.addEventListener('click',event=>{
         const button = event.target.closest('[data-section]');
         if (!button) return;
@@ -450,5 +458,5 @@ window.Petalo = (() => {
       return active;
     };
   }
-  return {html,mount,restore:card=>restoreCard?.(card)};
+  return {html,mount,restore:id=>restorePanel?.(id)};
 })();

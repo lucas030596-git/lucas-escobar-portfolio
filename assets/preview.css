@@ -229,3 +229,11 @@ work-sketch.preview-art {
  .sk-scores button:hover span,.sk-picks button[aria-pressed=false]:hover {background:var(--acid)}
  .sk-scores button[aria-pressed=true]:hover span {background:var(--plum)}
 }
+
+/* Only the mark and languages remain in the global header. */
+body:not(.petalo-home) .nav {display:flex;justify-content:space-between}
+body:not(.petalo-home) .language-links {padding:0;border:0;margin:0}
+.petalo-home .nav {justify-content:space-between}
+.case-flight {position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none}
+.case-flight div {position:absolute;inset:0;transform-origin:0 0}
+.case-flight img {position:absolute;left:0;top:0;translate:-50% -50%;max-width:none;object-fit:contain}
