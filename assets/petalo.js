@@ -70,6 +70,8 @@ window.Petalo = (() => {
     const firstSpread = folio.querySelector('#selected-work');
     const cards = [...firstSpread.querySelectorAll('.folio-card')];
     const introStops = [.31,.70,1];
+    const introEnd = .832;
+    const workReady = .975;
     // The panels share a fixed stage. Place real snap targets on the scroll track.
     const stops = [];
     function placeStops(){
@@ -302,7 +304,7 @@ window.Petalo = (() => {
         return x*x*(3-2*x);
       };
       const dock = between(.74,.908);
-      const done = progress >= .975;
+      const done = progress >= workReady;
 
       document.body.classList.toggle('petalo-docked', done);
       document.body.classList.toggle('intro-ending', progress >= .75);
@@ -313,14 +315,13 @@ window.Petalo = (() => {
       set('hello',1-between(.105,.182));
       set('message',between(.168,.253)*(1-between(.355,.445)));
       set('blue',between(.37,.49));
-      const introEnd = .832;
       set('away',between(.734,introEnd));
       // Scrub the first spread with the same eased progress as the mark.
       const assembling = progress > introEnd && !done;
       firstSpread.classList.toggle('assembling', assembling);
       if (assembling) {
         firstSpread.style.setProperty('--heading', between(.877,.957));
-        firstSpread.style.setProperty('--actions', between(.905,.975));
+        firstSpread.style.setProperty('--actions', between(.905,workReady));
         cards.forEach((tile,index)=>{
           const start = introEnd + .018 + index*.02;
           tile.style.setProperty('--panel',between(start,start+.071));
@@ -359,9 +360,15 @@ window.Petalo = (() => {
       lastTime = now;
       const delta = target-progress;
       const settle = reduce.matches || Math.abs(delta)<.0003;
-      // Catch up during a fast fling before the sticky panel leaves the viewport.
       const lag = 78 / (1 + Math.abs(delta)*6);
-      progress = settle ? target : progress + delta*(1-Math.exp(-dt/lag));
+      let nextProgress = settle ? target : progress + delta*(1-Math.exp(-dt/lag));
+      if (mobile.matches && !settle && delta > 0 && progress < workReady &&
+          nextProgress > introEnd && scrollY <= Math.round(distance)) {
+        // Allow 340 ms for the reveal. A delayed frame can consume at most 24 ms.
+        const step = (workReady-introEnd) * Math.min(dt,24) / 340;
+        nextProgress = Math.min(nextProgress, Math.max(progress,introEnd) + step);
+      }
+      progress = nextProgress;
       paint();
       if (!settle) schedule();
       else lastTime = undefined;
