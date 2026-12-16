@@ -6,14 +6,21 @@
 .thinking .brand img {visibility:hidden}
 .thinking .language-links a:not([aria-current]):not(:hover) {background:transparent;color:#fff7e9}
 .thinking :is(a,button):focus-visible {outline-color:#fff7e9}
+/* Limit desktop type to the panel width and let the title row grow if text wraps. */
 .petalo-deck .thought.deck-panel {
   --cream:#fff7e9;
   --type:11.65vw;
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:12% 56% 1fr auto;
+  --title-width:13cqw;
+  --meta-row:12%;
+  --title-row:56%;
+  container-type:inline-size;
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(min-content,var(--meta-row)) minmax(min-content,var(--title-row)) 1fr auto;
   padding-bottom:4.35svh;color:var(--cream);
   border-color:#fff7e96b;
 }
-.petalo-deck #rethink.thought {--type:9.55vw}
+.petalo-deck #rethink.thought {--type:9.55vw;--title-width:11cqw}
+:lang(pt) .petalo-deck #rethink.thought {--title-width:12.5cqw}
 :lang(pt) .petalo-deck #approach.thought {--type:10.45vw}
 .thought-meta,.thought-actions {display:flex;align-items:center;justify-content:space-between}
 .thought-meta {font-size:clamp(14px,1.32vw,22px);font-weight:600}
@@ -25,7 +32,7 @@
 .thought-meta button {min-width:80px;text-align:right}
 .thought h2 {
   display:grid;align-items:center;letter-spacing:-.03em;margin:0 0 0 -.045em;
-  font:900 min(var(--type),18.65svh,182px)/1.01 Archivo,sans-serif;
+  font:900 min(var(--type),var(--title-width),18.65svh,182px)/1.01 Archivo,sans-serif;
 }
 .thought h2 > span > span {display:block;overflow:clip;padding:.06em 0;margin:-.06em 0}
 .thought h2 b,.thought p {overflow-wrap:anywhere}
@@ -45,7 +52,7 @@
 .thought button:hover,#experience .history-cv:hover {text-decoration:underline}
 @media(orientation:portrait), (max-width:700px) and (min-height:540px) {
   .petalo-deck .thought.deck-panel {
-    --type:14.3vw;grid-template-rows:12% 46% 1fr auto;padding-bottom:5.9svh;
+    --type:14.3vw;--title-row:46%;padding-bottom:5.9svh;
   }
   .petalo-deck #rethink.thought {--type:11.48vw}
   :lang(en) .petalo-deck #rethink.thought {--type:13.56vw}
@@ -62,11 +69,11 @@
 }
 @media(max-height:650px) and (orientation:portrait) {
   .thought p {font-size:14px;line-height:1.3;padding-top:2svh}
-  .petalo-deck .thought.deck-panel {grid-template-rows:12% 43% 1fr auto;padding-bottom:3svh}
+  .petalo-deck .thought.deck-panel {--title-row:43%;padding-bottom:3svh}
 }
 @media(max-height:560px) and (orientation:landscape) {
-  .petalo-deck .thought.deck-panel {grid-template-rows:16% 46% 1fr auto;padding-bottom:2svh}
-  .thought h2 {font-size:15svh}
+  .petalo-deck .thought.deck-panel {--meta-row:16%;--title-row:46%;padding-bottom:2svh}
+  .thought h2 {font-size:min(var(--title-width),15svh)}
   .thought p {font-size:clamp(12px,3.55svh,18px);padding:1.2svh 18% 0 0;line-height:1.18}
   .thought-actions button:last-child {width:auto;font-size:14px}
 }
