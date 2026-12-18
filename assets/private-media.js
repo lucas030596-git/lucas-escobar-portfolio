@@ -22,7 +22,7 @@ window.PrivateMedia=(()=>{
  }
  async function open(key){
   if(catalog)return;
-  const entries=JSON.parse(decoder.decode(await read(key,'manifest.js?v=reader-5a9f477347f9d815','@index')));
+  const entries=JSON.parse(decoder.decode(await read(key,'manifest.js?v=reader-75e589f37e1b5604','@index')));
   for(const file of Object.values(entries))if(!/^[a-f0-9]{24}\.js$/.test(file))throw Error('Invalid media index');
   sessionKey=key;
   catalog=entries;

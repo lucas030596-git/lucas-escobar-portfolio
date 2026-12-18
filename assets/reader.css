@@ -379,3 +379,30 @@ body:has(dialog[open]){overflow:hidden}
  .example-box p{font-size:16px}
  .examples .extra button{font-size:14px;white-space:normal}
 }
+
+/* Mixed desktop and mobile studies */
+.editorial .inside{grid-template-columns:222rem minmax(0,1fr)}
+.study{display:grid;grid-template-columns:390rem minmax(0,1fr);gap:40rem;align-items:start}
+.study h1{font-size:49rem;text-wrap:balance}
+.study p{margin:24rem 0 30rem;font-size:23rem}
+.study .tabs button{padding:0 6rem;text-align:center;font-size:18rem}
+.study .preview{width:100%;cursor:zoom-in}
+.study .mat{display:grid;place-items:center;background:#e7ebd9;min-height:446rem;padding:10rem}
+.study .slice{display:block;position:relative;width:100%;overflow:hidden}
+.study .slice img{position:absolute;max-width:none;max-height:none}
+.study .narrow{display:none}
+.study .legend{display:block;margin-top:12rem;font-size:18rem;font-weight:400}
+.study .legend b{position:static;background:none;padding:0;color:var(--blue);white-space:nowrap}
+.editorial dialog img{cursor:zoom-in}
+.editorial dialog.magnified img{max-width:none;max-height:none;cursor:zoom-out}
+.editorial dialog button{background:var(--ink);padding:10px;z-index:1}
+@media(max-width:950px){
+ .study{display:block}
+ .study h1{font-size:27px}
+ .study p{font-size:16px;margin:12px 0 16px}
+ .study .tabs button{font-size:14px;padding:0 2px}
+ .study .mat{min-height:0;padding:6px}
+ .study .wide{display:none}
+ .study .narrow{display:block;width:100%}
+ .study .legend{font-size:15px;margin-top:9px}
+}

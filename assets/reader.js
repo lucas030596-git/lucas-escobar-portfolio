@@ -12,10 +12,12 @@ const config=reader??(walkthrough
  ?{art:'bulk-workflows',number:'04',platform:'B2B'}
  :{art:'mobile-onboarding',motion:'reader-motion',platform:'iOS + ANDROID',
    groups:[3,3,3,3],matrix:6,demo:3});
+const editorial=config.mode==='editorial';
+if(editorial)document.documentElement.classList.add('editorial');
 const compare=config.mode==='compare';
 if(compare)document.documentElement.classList.add('compare');
-const groups=compare?[]:walkthrough?[6]:config.groups;
-const lengths=compare?[1,1,1,1,7,1,1,1]:[1,1,1,...groups,...(walkthrough?[1,1]:[1])];
+const groups=editorial||compare?[]:walkthrough?[6]:config.groups;
+const lengths=editorial?[1,...config.pages.map(p=>p?.length??1)]:compare?[1,1,1,1,7,1,1,1]:[1,1,1,...groups,...(walkthrough?[1,1]:[1])];
 const count=lengths.length;
 const offsetsByGroup=groups.map((_,i)=>groups.slice(0,i).reduce((sum,n)=>sum+n,0));
 const still='work/'+config.art+'.svg';
@@ -132,6 +134,20 @@ function examplePage(d,c){
  return '<div class="sample"><div><h1>'+a[0]+'</h1><p>'+a[c===1?2:1]+'</p></div>'+
   '<section><small>'+u[0]+'</small><div class="example-box">'+sample+'</div><p>'+a[c===1?3:7]+'</p></section></div>';
 }
+function editorialPage(d,c,t){
+ const group=config.pages[c-1],items=d.chapters[c-1];
+ if(!group)return '<div class="summary"><h1>'+items[0]+'</h1><p>'+items[1]+'</p>'+rows(items.slice(2))+'</div>';
+ const [title,body,label,caption,alt]=items[t];
+ const [image,desktop,mobile]=group[t];
+ const crop=([w,h,width,x,y],cls)=>
+  '<span class="slice '+cls+'" style="aspect-ratio:'+w+'/'+h+';max-width:'+Math.round((cls==='wide'?426:326)*w/h)+'rem">'+
+  '<img src="'+screens[image]+'" alt="'+alt+'" style="width:'+100*width/w+'%;left:'+100*x/w+'%;top:'+100*y/h+'%"></span>';
+ const tabs=group.length>1?'<div class="tabs" style="--position:'+t+';--count:'+group.length+'">'+
+  items.map((row,i)=>action('t'+i,row[2],'',i===t)).join('')+'</div>':'';
+ return '<div class="study"><div><h1>'+title+'</h1><p>'+body+'</p>'+tabs+'</div>'+
+  '<button class="preview" data-go="zoom"><span class="mat">'+crop(desktop,'wide')+crop(mobile,'narrow')+
+  '</span><span class="legend">'+caption+' <b>'+d.labels[4]+' ↗</b></span></button></div>';
+}
 function render(chapter,tab,panel){
  const d=copy[lang],l=d.labels,titles=l.slice(9);
  const start=offsetsByGroup[chapter-3],idx=start+tab;
@@ -153,7 +169,8 @@ function render(chapter,tab,panel){
  else {
  const a=d.challenge, b=chapter===2?d.ideas:d.end;
  let body='';
- if(compare)body=comparePage(d,chapter,tab);
+ if(editorial)body=editorialPage(d,chapter,tab);
+ else if(compare)body=comparePage(d,chapter,tab);
  else if(walkthrough)body=guidedPage(d,chapter,tab);
  else if(config.examples&&chapter<=2)body=examplePage(d,chapter);
  else if(chapter===1)body=`<div class="blue"><h1>${a[0]}</h1><strong>${a[1]}</strong></div><div class="cols"><p>${a[2]}</p><p>${a[3]}</p></div>`;
@@ -168,7 +185,7 @@ function render(chapter,tab,panel){
  }
  const next=tab+1<lengths[chapter]?(walkthrough?'s':'t')+(tab+1):chapter+1;
  let footer=panel?action('back','← '+(panel==='matrix'?titles[config.matrix]:l[6]),'forward'):
- (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?compare?(tab?d.stages[tab]:d.choice[3+3*branch]+' · '+(d.codes?.[branch]??'P'+branch*2)):walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
+ (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?editorial?d.chapters[chapter-1][tab+1][2]:compare?(tab?d.stages[tab]:d.choice[3+3*branch]+' · '+(d.codes?.[branch]??'P'+branch*2)):walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
  if(compare&&/^(ref|find)/.test(panel)){
   const i=Number(panel.at(-1)),prefix=panel.slice(0,-1);
   footer=action('back','← '+l[6])+'<div>'+(i?action(prefix+(i-1),'← '+l[3]):'')+'</div>'+
@@ -346,6 +363,14 @@ window.addEventListener('touchstart',e=>{
  gesture=!walkthrough&&e.touches.length===1&&!panel&&!modal.open
   ?{x:point.clientX,y:point.clientY,index:active,top:scrollY}:null;
 },{passive:true});
+// At page boundaries let the single-stop gesture own the swipe, without native momentum.
+if(editorial)window.addEventListener('touchmove',e=>{
+ if(!gesture||e.touches.length!==1||!e.cancelable)return;
+ const {index:i,top,x,y}=gesture,point=e.touches[0],dy=y-point.clientY;
+ if(Math.abs(dy)<=Math.abs(x-point.clientX))return;
+ const edge=offsets[i]+(dy>0?pages[i].offsetHeight-innerHeight:0);
+ if(Math.abs(top-edge)<=6)e.preventDefault();
+},{passive:false});
 window.addEventListener('touchend',e=>{
  const start=gesture;
  gesture=null;
@@ -408,7 +433,7 @@ function dismiss(){
 }
 let flight;
 function zoom(close=false){
- const thumb=root.querySelector('.screen img,.preview img'), image=modal.querySelector('img');
+ const thumb=root.querySelector(editorial?'.mat':'.screen img,.preview img'), image=modal.querySelector('img');
  flight?.cancel();
  if(!thumb||reduced.matches||!image.animate){if(close)modal.close();return}
  const a=thumb.getBoundingClientRect(),b=image.getBoundingClientRect();
@@ -523,7 +548,7 @@ document.addEventListener('click',e=>{
 });
 modal.onclick=e=>{
  e.preventDefault();
- if((compare||walkthrough||config.examples)&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
+ if((editorial||compare||walkthrough||config.examples)&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
  modal.classList.remove('magnified');zoom(true)
 };
 modal.oncancel=e=>{e.preventDefault();modal.classList.remove('magnified');zoom(true)};
