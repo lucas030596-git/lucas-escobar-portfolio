@@ -304,6 +304,7 @@ const thinkingCopy = {
 const experienceIndex = [
   {
     "company": "GoodRec",
+    "hidden": true,
     "en": {
       "period": "Oct 2026 — Present",
       "role": "Freelance Product Designer",
@@ -432,7 +433,7 @@ const experienceIndex = [
 let expandedCompany = null;
 
 function experienceRows() {
- return experienceIndex.map((entry,i)=>{
+ return experienceIndex.filter(entry=>!entry.hidden).map((entry,i)=>{
   const {company} = entry;
   const {period,role,body,skills} = entry[language];
   const expanded = expandedCompany === company;
