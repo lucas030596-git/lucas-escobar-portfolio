@@ -350,3 +350,32 @@ body:has(dialog[open]){overflow:hidden}
  .compare .overlay+footer:has(div){grid-template-columns:auto auto auto;gap:6px;font-size:14px}
  .compare .overlay+footer:has(div) .forward{font-size:14px;padding:13px 7px}
 }
+
+/* Optional interactive examples in the phone reader */
+.sample{display:grid;grid-template-columns:438rem 541rem;gap:67rem}
+.sample h1{font-size:59rem;margin:18rem 0 32rem}
+.sample p{font-size:23rem;line-height:1.3}
+.sample section{background:var(--lilac);color:var(--ink);padding:45rem 34rem;min-height:480rem}
+.sample section>p{font-size:18rem;margin-top:25rem}
+.example-box{background:#fff;padding:24rem}
+.example-box p,.example-box button,.example-box label{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;font-size:max(16px,20rem)}
+.example-box>p{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.example-box div p{font-size:max(15px,17rem)}
+.example-box b{display:grid;place-items:center;width:44px;height:44px;background:var(--lime);font-size:25px}
+.example-box label{justify-content:start;gap:12px;margin:16px 0;cursor:pointer}
+.example-box input{width:21px;height:21px;accent-color:var(--blue)}
+.example-box button:not([aria-expanded]){background:var(--blue);color:white;padding:10px 15px;justify-content:center}
+.examples .device img{object-fit:contain;background:white}
+.examples dialog img{max-height:81dvh;cursor:zoom-in}
+.examples dialog.magnified img{max-width:none;max-height:none;cursor:zoom-out}
+.examples dialog button{background:var(--ink);padding:10px;z-index:1}
+@media(max-width:950px){
+ .sample{display:block}
+ .sample h1{font-size:32px;margin:0 0 12px}
+ .sample p{font-size:17px}
+ .sample section{margin-top:18px;padding:20px 14px;min-height:0}
+ .sample section>p{font-size:15px;margin-top:14px}
+ .example-box{padding:14px}
+ .example-box p{font-size:16px}
+ .examples .extra button{font-size:14px;white-space:normal}
+}

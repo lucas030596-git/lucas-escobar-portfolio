@@ -118,6 +118,20 @@ function comparePanel(d,key){
  const list=d.findings.slice(i*9,i*9+9);
  return `<section class="panel"><h1>${u[3]} ${i+1} / 4</h1>${list.map((v,j)=>j%3?'':`<div class="row"><strong>${v}</strong><div><p>${list[j+1]}</p><p>${list[j+2]}</p></div></div>`).join('')}</section>`;
 }
+let expanded=false, selected=false, confirmed=false;
+if(config.examples)document.documentElement.classList.add('examples');
+function examplePage(d,c){
+ const a=c===1?d.challenge:d.ideas,u=d.ui;
+ const money=n=>new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(n);
+ const sample=c===1?
+  '<button data-go="expand" aria-expanded="'+expanded+'">'+a[1]+'<b aria-hidden="true">'+(expanded?'−':'+')+'</b></button>'+
+  '<p>'+u[1]+'<strong>'+money(29)+'</strong></p>'+
+  (expanded?'<div>'+[money(24),money(5),u[5]].map((v,i)=>'<p>'+u[i+2]+'<strong>'+v+'</strong></p>').join('')+'</div>':'')
+  :'<strong>'+u[6]+'</strong>'+(confirmed?'<p role="status">'+a[selected?5:4]+'</p>'+action('edit',a[6]):
+  '<label><input type="checkbox" '+(selected?'checked':'')+'>'+a[2]+'</label>'+action('confirm',a[3]));
+ return '<div class="sample"><div><h1>'+a[0]+'</h1><p>'+a[c===1?2:1]+'</p></div>'+
+  '<section><small>'+u[0]+'</small><div class="example-box">'+sample+'</div><p>'+a[c===1?3:7]+'</p></section></div>';
+}
 function render(chapter,tab,panel){
  const d=copy[lang],l=d.labels,titles=l.slice(9);
  const start=offsetsByGroup[chapter-3],idx=start+tab;
@@ -141,12 +155,13 @@ function render(chapter,tab,panel){
  let body='';
  if(compare)body=comparePage(d,chapter,tab);
  else if(walkthrough)body=guidedPage(d,chapter,tab);
+ else if(config.examples&&chapter<=2)body=examplePage(d,chapter);
  else if(chapter===1)body=`<div class="blue"><h1>${a[0]}</h1><strong>${a[1]}</strong></div><div class="cols"><p>${a[2]}</p><p>${a[3]}</p></div>`;
  else if(flow){
  const tabs=d.flows.slice(start,start+lengths[chapter]).map((item,i)=>action('t'+i,item[2],'',tab===i)).join('');
  const extra=chapter===config.matrix?action('matrix',l[5]+' ↗'):chapter===config.demo?'<button data-go="demo">Demo · 40 s ↗</button>':'';
  body=`<div class="flow"><h1>${flow[0]}</h1><p>${flow[1]}</p><div class="tabs">${tabs}</div>
- <button class="screen" data-go="zoom"><span class="device"><img src="${screens[idx]}" alt="${flow[2]} · ${flow[0]}"></span><span>↗<em>${l[4]}</em></span></button>
+ <button class="screen" data-go="zoom"><span class="device"><img src="${screens[idx]}" alt="${config.examples?flow[3]:flow[2]+" · "+flow[0]}"></span><span>↗<em>${l[4]}</em></span></button>
  <p class="caption">${flow[3]}</p><div class="extra">${extra}</div></div>`;
  }else body=`<div class="summary"><h1>${b[0]}</h1><p>${b[1]}</p>${rows(b.slice(2,8))}${chapter===2?action(3,l[8]+' ↓'):'<strong>'+b[8]+'</strong>'}</div>`;
  html=`<aside><nav>${menu}</nav>${link}</aside><section class="story">${kicker}${body}</section>`;
@@ -413,7 +428,17 @@ function updateLimit(show){
  }
  return i;
 }
+document.addEventListener('change',e=>{
+ if(e.target.matches('.example-box input'))selected=e.target.checked;
+});
 function go(key){
+ if(config.examples&&['expand','confirm','edit'].includes(key)){
+  if(key==='expand')expanded=!expanded;
+  else confirmed=key==='confirm';
+  root.querySelector('.sample').outerHTML=examplePage(copy[lang],chapter);
+  root.querySelector('.example-box input,.example-box button').focus({preventScroll:true});
+  measure();return;
+ }
  if(compare){
   if(/^(archive|ref[0-3]|find[0-3])$/.test(key)){
    panelTransition(()=>showPanel(key),true);
@@ -498,7 +523,7 @@ document.addEventListener('click',e=>{
 });
 modal.onclick=e=>{
  e.preventDefault();
- if((compare||walkthrough)&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
+ if((compare||walkthrough||config.examples)&&e.target.tagName==='IMG'){modal.classList.toggle('magnified');return}
  modal.classList.remove('magnified');zoom(true)
 };
 modal.oncancel=e=>{e.preventDefault();modal.classList.remove('magnified');zoom(true)};
