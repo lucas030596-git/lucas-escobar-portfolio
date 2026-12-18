@@ -3,13 +3,10 @@
 *{box-sizing:border-box}
 :root{--blue:#2840c4;--lime:#d9f46b;--line:#b7b9ae;--lilac:#c8b6f3;--ink:#302146;font-size:min(1px,.06944445vw)}
 body{margin:0;background:#f8f8f2;color:#20231e;font:600 20rem/1.2 Instrument,Arial,sans-serif;letter-spacing:-.02em}
-html:not(.in-panel){scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+html:not(.in-panel){overscroll-behavior-y:contain}
 #case{overflow:clip}
-.stop{scroll-snap-align:start;scroll-snap-stop:always}
 .stage{width:1312rem;margin:auto;min-height:100dvh;display:flex;flex-direction:column}
 [hidden]{display:none!important}
-.stop[inert]{pointer-events:none;visibility:hidden}
-.stop.passing .story,.stop.passing .opening{visibility:visible}
 .stop main.inside{overflow:clip}
 .stop main.opening{clip-path:inset(0)}
 .stop .screen{overflow:clip}
@@ -71,10 +68,7 @@ nav button{padding:12rem 13rem;min-height:47rem;font-size:19rem}
 .tabs button{flex:1;background:#e7ebd9;padding:0 13rem;font-size:19rem;height:50rem}
 .screen{grid-column:2;grid-row:1/6;display:grid;place-items:center;position:relative;background:var(--lilac);color:var(--ink);margin-top:-82rem;height:642rem}
 .screen .device{position:relative;display:block;overflow:hidden;width:272rem;border-radius:13rem;outline:2rem solid var(--ink);box-shadow:5rem 5rem 0 1rem var(--ink)}
-.device img{display:block;width:100%;aspect-ratio:390/844;translate:0 var(--travel,0%)}
-.flow h1,.flow>p,.flow .extra{opacity:var(--fade,1);transform:translateY(var(--step,0px))}
-.story small,.tabs{opacity:var(--chapter-fade,1)}
-.device .wipe{position:absolute;inset:0}
+.device img{display:block;width:100%;aspect-ratio:390/844}
 .screen span:not(.device){position:absolute;top:22rem;right:32rem;text-align:center;font-size:38rem}
 .tabs{position:relative;isolation:isolate;--space:6rem;gap:var(--space)}
 .tabs:before{content:'';position:absolute;inset:0 auto 0 0;width:calc((100% + var(--space)) / var(--count,3) - var(--space));background:var(--lime);transform:translateX(calc(var(--position,0) * (100% + var(--space))));z-index:-1}
@@ -191,7 +185,6 @@ body:has(dialog[open]){overflow:hidden}
 }
 
 .guided{--sky:#abc6ff;--pale:#e8eefe}
-.guided .stop{scroll-snap-stop:normal}
 .guided .cover,.simulation,.evidence{background:var(--sky);color:var(--ink)}
 .guided .cover h1{max-width:580rem}
 .guided .about{grid-template-columns:489rem 1fr}

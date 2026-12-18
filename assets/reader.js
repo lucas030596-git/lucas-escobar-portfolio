@@ -200,191 +200,35 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const easing='cubic-bezier(.55,0,.18,1)';
 const stops=lengths.flatMap((length,i)=>Array.from({length},(_,t)=>[i,t]));
 const track=document.querySelector('#case');
-let pages=[],offsets=[],active=-1,root,savedY=0,views=[],passing;
-function build(){
- track.innerHTML=stops.map(([c,t])=>'<div class="stop"><div class="stage">'+render(c,t,'')+'</div></div>').join('');
- pages=[...track.querySelectorAll('.stop')];
- // Prepare adjacent images once. A swipe never adds or removes a screenshot.
- views=pages.map((page,i)=>{
-  page.inert=true;
+let active=-1,root,savedY=0,views=[];
+function build(index=0){
+ track.innerHTML=stops.map(([c,t])=>'<div class="stop" hidden><div class="stage">'+render(c,t,'')+'</div></div>').join('');
+ views=[...track.children].map((page,i)=>{
   const stage=page.firstElementChild;
-  const find=selector=>stage.querySelector(selector);
-  const photo=find('.device img');
-  if(photo){
-   for(const delta of [-1,1]){
-    const src=screens[i-3+delta];
-    if(!src)continue;
-    const img=new Image();
-    img.alt='';img.className='wipe';img.src=src;
-    img.style.transform='translateY('+delta*100+'%)';
-    photo.parentElement.append(img);
-   }
-   const tabs=find('.tabs');
+  const tabs=stage.querySelector('.flow .tabs');
+  if(tabs){
    tabs.style.setProperty('--position',stops[i][1]);
-   if(tabs.childElementCount!==3)tabs.style.setProperty('--count',tabs.childElementCount);
+   tabs.style.setProperty('--count',tabs.childElementCount);
   }
-  return {stage,photo,body:find('.story,.story-cover'),progress:find('.progress div'),tabs:find('.tabs')};
+  return {page,stage,body:stage.querySelector('.story,.story-cover')};
  });
- passing=null;
  active=-1;
- measure();
+ jump(index);
 }
-function measure(){
- if(panel)return;
- offsets=pages.map(p=>p.offsetTop);
- paint();
-}
-function select(i){
- if(active===i)return;
- if(active>=0){
+function jump(i){
+ if(i<0||i>=views.length)return;
+ if(active!==i&&active>=0){
   if(limited&&stops[active][1]===3)updateLimit(false);
-  pages[active].inert=true;
-  const old=views[active];
-  old.stage.style.removeProperty('--travel');
-  old.stage.style.removeProperty('--fade');
-  old.stage.style.removeProperty('--chapter-fade');
-  old.stage.style.removeProperty('--step');
-  old.tabs?.style.setProperty('--position',tab);
+  views[active].page.hidden=true;
  }
  active=i;
  [chapter,tab]=stops[i];
  root=views[i].stage;
- pages[i].inert=false;
+ views[i].page.hidden=false;
  document.title=brand+' · '+copy[lang].labels[9+chapter]+' · Lucas Escobar';
+ window.scrollTo({top:0,behavior:'instant'});
+ root.querySelector('main').focus({preventScroll:true});
 }
-function paint(){
- if(panel)return;
- const y=window.scrollY,h=window.innerHeight;
- let a=0;
- while(a<pages.length-1 && offsets[a+1]<=y+0.5)a++;
- const b=Math.min(a+1,pages.length-1);
- const t=a===b?0:Math.min(1,Math.max(0,1-(offsets[b]-y)/h));
- const blend=t*t*(3-2*t);
- select(blend<.5?a:b);
- const same=stops[a][0]===stops[b][0];
- const devices=views[a].photo&&views[b].photo;
- const progress=(stops[a][0]+1+(stops[b][0]-stops[a][0])*blend)*percent;
- const incoming=active!==a;
- const stage=views[active];
- const distance=incoming?blend-1:blend;
- const shift=incoming?y-offsets[b]:t*h;
- stage.stage.style.transform='translate3d(0,'+shift+'px,0)';
- stage.progress.style.width=progress+'%';
- const moving=!reduced.matches&&t>0&&t<1;
- const swap=moving&&!devices;
- const other=swap?pages[incoming?a:b]:null;
- if(passing!==other){
-  passing?.classList.remove('passing');
-  passing=other;
-  passing?.classList.add('passing');
- }
- if(swap){
-  for(const i of [a,b]){
-   const pane=views[i];
-   pane.stage.style.transform='translate3d(0,'+(i===a?t*h:y-offsets[b])+'px,0)';
-   const amount=i===a?-blend:1-blend;
-   pane.body.style.transform='translate3d(0,'+amount*104+'%,0)';
-   pane.body.style.opacity=1-Math.abs(amount)*.48;
-  }
- }else{
-  stage.body.style.opacity=1;
-  stage.body.style.transform='none';
- }
- if(!stage.photo)return;
- // A single coordinate drives the image strip, copy and active tab, even
- // when moving from the final screen of one chapter to the next chapter.
- const phase=moving&&devices?distance:0;
- stage.stage.style.setProperty('--travel',(-phase*100)+'%');
- stage.stage.style.setProperty('--step',(-phase*64)+'px');
- const fade=Math.max(0,1-Math.abs(phase)*2);
- stage.stage.style.setProperty('--fade',fade);
- stage.stage.style.setProperty('--chapter-fade',same?1:fade);
- stage.tabs.style.setProperty('--position',same?tab+phase:tab);
-}
-// Native scroll events already run before paint. Deferring again puts the
-// counter-translation a frame behind the browser's scroll position.
-window.addEventListener('scroll',paint,{passive:true});
-window.addEventListener('resize',measure);
-new ResizeObserver(measure).observe(track);
-document.fonts.ready.then(measure);
-function jump(i,immediate=false){
- if(i<0||i>=pages.length)return;
- const adjacent=Math.abs(i-active)===1;
- if(adjacent&&!immediate&&!reduced.matches){
-  window.scrollTo({top:offsets[i],behavior:'smooth'});
-  return;
- }
- const old=root;
- window.scrollTo({top:offsets[i],behavior:'instant'});
- paint();
- if(!immediate&&!reduced.matches&&old!==root){
-  root.querySelector('main').animate([{opacity:.25,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,easing});
- }
-}
-// Leave tall pages readable. At an edge, group wheel momentum into one stop.
-let lastWheel=-Infinity,lastDirection=0,consumed=false,delta=0;
-window.addEventListener('wheel',event=>{
- // Let continuous trackpad gestures scroll natively. A mouse notch on its
- // own can be too short to move past the browser's nearest snap point.
- if(walkthrough&&!event.deltaMode&&![100,120].includes(Math.abs(event.deltaY)))return;
- if(panel||modal.open||event.ctrlKey||event.metaKey||event.shiftKey||
-    !event.cancelable||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
- const now=performance.now(),dir=Math.sign(event.deltaY);
- const gap=now-lastWheel;
- lastWheel=now;
- if(gap>125||lastDirection!==dir){
-  consumed=false;
-  delta=0;
- }
- lastDirection=dir;
- if(consumed){event.preventDefault();return}
- const start=offsets[active],end=start+pages[active].offsetHeight-innerHeight;
- const room=dir>0?end-scrollY:scrollY-start;
- const pixels=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?innerHeight:1);
- if(room>6){
-  if(Math.abs(pixels)>=room){
-   event.preventDefault();
-   consumed=true;
-   window.scrollTo({top:dir>0?end:start,behavior:reduced.matches?'instant':'smooth'});
-  }
-  return;
- }
- if(active+dir<0||active+dir>=pages.length)return;
- event.preventDefault();
- delta+=pixels;
- if(Math.abs(delta)<32)return;
- delta=0;
- consumed=true;
- jump(active+dir);
-},{passive:false});
-let gesture;
-window.addEventListener('touchstart',e=>{
- const point=e.touches[0];
- gesture=!walkthrough&&e.touches.length===1&&!panel&&!modal.open
-  ?{x:point.clientX,y:point.clientY,index:active,top:scrollY}:null;
-},{passive:true});
-// At page boundaries let the single-stop gesture own the swipe, without native momentum.
-if(editorial)window.addEventListener('touchmove',e=>{
- if(!gesture||e.touches.length!==1||!e.cancelable)return;
- const {index:i,top,x,y}=gesture,point=e.touches[0],dy=y-point.clientY;
- if(Math.abs(dy)<=Math.abs(x-point.clientX))return;
- const edge=offsets[i]+(dy>0?pages[i].offsetHeight-innerHeight:0);
- if(Math.abs(top-edge)<=6)e.preventDefault();
-},{passive:false});
-window.addEventListener('touchend',e=>{
- const start=gesture;
- gesture=null;
- if(!start||panel||modal.open||e.touches.length)return;
- const point=e.changedTouches[0],dy=start.y-point.clientY;
- if(Math.abs(dy)<64||Math.abs(dy)<Math.abs(start.x-point.clientX))return;
- const i=start.index,dir=Math.sign(dy);
- const edge=offsets[i]+(dir>0?pages[i].offsetHeight-innerHeight:0);
- if(Math.abs(start.top-edge)>6||i+dir<0||i+dir>=pages.length)return;
- if(e.cancelable)e.preventDefault();
- requestAnimationFrame(()=>{
-  if(!panel&&!modal.open)window.scrollTo({top:offsets[i+dir],behavior:reduced.matches?'instant':'smooth'});
- });
-},{passive:false});
 // Keep the header still while the index and the reading surface trade places.
 function panelTransition(change,opening){
  document.querySelector('.panel-exit')?.remove();
@@ -426,10 +270,8 @@ function dismiss(){
  document.querySelector('#detail').hidden=true;
  document.documentElement.classList.remove('in-panel');
  track.hidden=false;
- active=-1;
- measure();
+ root=views[active].stage;
  window.scrollTo({top:savedY,behavior:'instant'});
- paint();
 }
 let flight;
 function zoom(close=false){
@@ -462,7 +304,7 @@ function go(key){
   else confirmed=key==='confirm';
   root.querySelector('.sample').outerHTML=examplePage(copy[lang],chapter);
   root.querySelector('.example-box input,.example-box button').focus({preventScroll:true});
-  measure();return;
+  return;
  }
  if(compare){
   if(/^(archive|ref[0-3]|find[0-3])$/.test(key)){
@@ -479,10 +321,8 @@ function go(key){
      const v=views[i];
      v.stage.innerHTML=render(c,t,'');
      v.body=v.stage.querySelector('.story');
-     v.progress=v.stage.querySelector('.progress div');
     }
-    measure();
-    jump(target,true);
+    jump(target);
     root.querySelector('.switch [aria-current]').focus({preventScroll:true});
     if(!reduced.matches)root.querySelector('.comparison').animate([{opacity:.2,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:320,easing});
    }else jump(target);
@@ -501,7 +341,6 @@ function go(key){
  if(key==='limit'||/^s[0-5]$/.test(key)){
   if(key==='limit'){
    const i=updateLimit(true);
-   measure();
    jump(i);
    if(i===active)views[i].body.querySelector('.short').focus({preventScroll:true});
   }else jump(stops.findIndex(([c,t])=>c===3&&t===Number(key[1])));
@@ -520,7 +359,7 @@ function go(key){
   const i=active,overlay=panel;
   if(panel)dismiss();
   lang=key;setLanguage(key);document.documentElement.lang=lang;
-  build();jump(i,true);
+  build(i);
   if(overlay)showPanel(overlay);
   return;
  }
@@ -531,7 +370,7 @@ function go(key){
  if(panel){
   panelTransition(()=>{
    dismiss();
-   if(key!=='back')jump(stops.findIndex(([c])=>c===Number(key)),true);
+   if(key!=='back')jump(stops.findIndex(([c])=>c===Number(key)));
    root.querySelector(key==='back'?'.menu':'main').focus({preventScroll:true});
   },false);
   return;
