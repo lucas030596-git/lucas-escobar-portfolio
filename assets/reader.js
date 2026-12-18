@@ -85,17 +85,18 @@ function comparePage(d,c,t){
  }
  const [title,desc,tip]=d.examples[branch*6+t-1];
  const name=q[3+branch*3],src=screens[4+branch*2+Number(t>1)];
- const switches=[0,1].map(i=>action('path'+i+t,'P'+i*2+' '+q[3+i*3],'',i===branch)).join('');
+ const codes=d.codes??['P0','P2'];
+ const switches=[0,1].map(i=>action('path'+i+t,codes[i]+' '+q[3+i*3],'',i===branch)).join('');
  const tabs=stages.map((v,i)=>action('t'+(i+1),v,'',t===i+1)).join('');
  const alt=name+' · '+stages[t-1]+' · '+title;
  const img=`<img src="${src}" alt="${alt}">`;
  let art=img;
- if(t>1&&t<6){
+ if(t>1&&t<6&&config.crops[branch*4+t-2][0].length){
   const crop=([w,h,width,x,y])=>`<span class="cut" style="aspect-ratio:${w}/${h};--size:${100*width/w}%;--x:${100*x/w}%;--y:${100*y/h}%">${img}</span>`;
   const [wide,narrow]=config.crops[branch*4+t-2];
   const v=d.timeline;
-  const timeline=['09:41','09:45','10:00','…'].map((time,i)=>`<span><b>${time}</b>${v[i?i+1:branch]}</span>`).join('');
-  art=`<span class="wide">${wide.map(crop).join('')}</span><span class="narrow">${narrow.length?narrow.map(crop).join(''):timeline}</span>`;
+  const timeline=(d.times??['09:41','09:45','10:00','…']).map((time,i)=>`<span><b>${time}</b>${v[i?i+1:branch]}</span>`).join('');
+  art=`<span class="wide">${wide.map(crop).join('')}</span><span class="narrow">${narrow.length?narrow.map(crop).join(''):t===5?timeline:wide.map(crop).join('')}</span>`;
  }
  return `<div class="switch">${switches}${action(4,'← '+u[6])}</div><div class="steps">${tabs}</div>
  <div class="comparison"><div><h1>${title}</h1><p>${desc}</p>${tip?'<p>'+tip+'</p>':''}</div>
@@ -152,7 +153,7 @@ function render(chapter,tab,panel){
  }
  const next=tab+1<lengths[chapter]?(walkthrough?'s':'t')+(tab+1):chapter+1;
  let footer=panel?action('back','← '+(panel==='matrix'?titles[config.matrix]:l[6]),'forward'):
- (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?compare?(tab?d.stages[tab]:d.choice[3+3*branch]+' · P'+branch*2):walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
+ (chapter?action('prev','← '+l[3]):link)+`<span>${num(chapter)}　/　${total}</span>`+(chapter===count-1?link.replace('<a ','<a class="forward" ').replace('← ','').replace('</a>',' ↗</a>'):action(next,(typeof next==='string'?compare?(tab?d.stages[tab]:d.choice[3+3*branch]+' · '+(d.codes?.[branch]??'P'+branch*2)):walkthrough?d.steps[tab][2]:d.flows[idx+1][2]:titles[next])+' →','forward'));
  if(compare&&/^(ref|find)/.test(panel)){
   const i=Number(panel.at(-1)),prefix=panel.slice(0,-1);
   footer=action('back','← '+l[6])+'<div>'+(i?action(prefix+(i-1),'← '+l[3]):'')+'</div>'+
