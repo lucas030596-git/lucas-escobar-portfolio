@@ -129,7 +129,12 @@ body:has(dialog[open]){overflow:hidden}
  .mark img{width:40px;margin:0}
  .menu{margin:0 auto 0 20px}
  main{min-height:0;padding:18px 0 16px}
- footer{grid-template-columns:40% 60%;min-height:79px}
+ footer{
+  position:sticky;bottom:0;z-index:5;flex-shrink:0;
+  background:#f8f8f2;grid-template-columns:40% 60%;
+  min-height:calc(var(--bar-height,79px) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+ }
  .forward{width:100%;font-size:16px;padding:13px 15px}
  footer .forward:only-child{grid-column:2}
  .cover{display:flex;flex-direction:column;justify-content:space-between;min-height:441px;padding:20px 18px 31px;gap:35px}
@@ -172,7 +177,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:950px) and (max-height:842px){
  header{height:62px}
- footer{min-height:65px}
+ footer{--bar-height:65px}
  main{padding:12px 0}
  .summary>p{margin:16px 0 20px}
  .summary .row{min-height:108px}
